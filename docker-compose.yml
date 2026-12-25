@@ -1,0 +1,13 @@
+services:
+  cain:
+    image: ghcr.io/thornygravy/cain:latest
+    container_name: cain
+    ports:
+      - 2000:2000              # change the left side if 2000 is taken
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - CAIN_DEFAULT_MODE=lod     # what a new browser starts on: classic, lod or rotw
+    volumes:
+      - /appdata/cain/images:/images:ro     # item pictures from your own game (optional, see the README)
+    restart: unless-stopped

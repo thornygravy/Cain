@@ -1,0 +1,621 @@
+{
+ "unique-harlequin-crest": [
+  "shako"
+ ],
+ "unique-the-stone-of-jordan": [
+  "soj",
+  "stone of jordan"
+ ],
+ "unique-bul-kathos-wedding-band": [
+  "bk",
+  "bk ring",
+  "bul kathos ring",
+  "wedding band"
+ ],
+ "unique-maras-kaleidoscope": [
+  "maras",
+  "mara"
+ ],
+ "unique-arachnid-mesh": [
+  "arach",
+  "arachs",
+  "spider belt"
+ ],
+ "unique-hellfire-torch": [
+  "torch",
+  "hellfire"
+ ],
+ "unique-annihilus": [
+  "anni"
+ ],
+ "unique-gheeds-fortune": [
+  "gheeds",
+  "gheed"
+ ],
+ "unique-the-oculus": [
+  "occy",
+  "oculus",
+  "occulus"
+ ],
+ "unique-titans-revenge": [
+  "titans"
+ ],
+ "unique-windforce": [
+  "wf"
+ ],
+ "unique-crown-of-ages": [
+  "coa"
+ ],
+ "unique-andariels-visage": [
+  "andys",
+  "andy",
+  "andys visage"
+ ],
+ "unique-skullders-ire": [
+  "skullders",
+  "skullder"
+ ],
+ "unique-chance-guards": [
+  "chancies",
+  "chance"
+ ],
+ "unique-frostburn": [
+  "frosties"
+ ],
+ "unique-draculs-grasp": [
+  "dracs",
+  "dracul"
+ ],
+ "unique-goldwrap": [
+  "goldwrap"
+ ],
+ "unique-war-traveler": [
+  "war travs",
+  "wartravs",
+  "travs"
+ ],
+ "unique-gore-rider": [
+  "gores",
+  "gore riders"
+ ],
+ "unique-sandstorm-trek": [
+  "treks",
+  "sandstorms"
+ ],
+ "unique-waterwalk": [
+  "waterwalks",
+  "ww boots"
+ ],
+ "unique-herald-of-zakarum": [
+  "hoz",
+  "zaka",
+  "zakarum shield"
+ ],
+ "unique-stormshield": [
+  "ss"
+ ],
+ "unique-tyraels-might": [
+  "tyraels",
+  "tyrael"
+ ],
+ "unique-skin-of-the-vipermagi": [
+  "vipermagi",
+  "viper",
+  "vmagi"
+ ],
+ "unique-ormus-robes": [
+  "ormus"
+ ],
+ "unique-nagelring": [
+  "nagel",
+  "nagels"
+ ],
+ "unique-raven-frost": [
+  "raven",
+  "ravens",
+  "cannot be frozen ring"
+ ],
+ "unique-dwarf-star": [
+  "dwarf"
+ ],
+ "unique-wisp-projector": [
+  "wisp"
+ ],
+ "unique-highlords-wrath": [
+  "highlords",
+  "highlord",
+  "hlw"
+ ],
+ "unique-the-cats-eye": [
+  "cats eye",
+  "cats"
+ ],
+ "unique-griffons-eye": [
+  "griffons",
+  "griffon",
+  "griff"
+ ],
+ "unique-deaths-fathom": [
+  "fathom",
+  "death fathom",
+  "dfathom"
+ ],
+ "unique-deaths-web": [
+  "dweb",
+  "death web"
+ ],
+ "unique-nightwings-veil": [
+  "nightwings",
+  "nw"
+ ],
+ "unique-thundergods-vigor": [
+  "tgods",
+  "tgod",
+  "thundergods"
+ ],
+ "unique-string-of-ears": [
+  "soe"
+ ],
+ "unique-verdungos-hearty-cord": [
+  "verdungos",
+  "dungos",
+  "dungo"
+ ],
+ "unique-nosferatus-coil": [
+  "nosferatus",
+  "nosf"
+ ],
+ "unique-vampire-gaze": [
+  "vgaze",
+  "vamp gaze"
+ ],
+ "unique-eschutas-temper": [
+  "eschutas",
+  "eschuta"
+ ],
+ "unique-the-grandfather": [
+  "gf",
+  "grandfather"
+ ],
+ "unique-doombringer": [
+  "db"
+ ],
+ "unique-azurewrath": [
+  "azure"
+ ],
+ "unique-arreats-face": [
+  "arreats",
+  "arreat"
+ ],
+ "unique-kiras-guardian": [
+  "kiras",
+  "kira"
+ ],
+ "unique-wizardspike": [
+  "wizzy",
+  "wiz",
+  "wizspike"
+ ],
+ "unique-buriza-do-kyanon": [
+  "buriza",
+  "zon crossbow"
+ ],
+ "unique-the-reapers-toll": [
+  "reapers",
+  "reapers toll"
+ ],
+ "unique-tomb-reaver": [
+  "reaver",
+  "tr polearm"
+ ],
+ "unique-ethereal-edge": [
+  "ee"
+ ],
+ "unique-steelrend": [
+  "steelrends"
+ ],
+ "unique-marrowwalk": [
+  "marrows",
+  "marrow walks"
+ ],
+ "unique-homunculus": [
+  "homu",
+  "homun"
+ ],
+ "unique-blade-of-ali-baba": [
+  "ali baba",
+  "alibaba"
+ ],
+ "unique-ginthers-rift": [
+  "ginthers"
+ ],
+ "unique-atmas-scarab": [
+  "atmas"
+ ],
+ "unique-metalgrid": [
+  "metal grid"
+ ],
+ "unique-seraphs-hymn": [
+  "seraphs"
+ ],
+ "unique-carrion-wind": [
+  "carrion"
+ ],
+ "unique-natures-peace": [
+  "natures"
+ ],
+ "unique-jalals-mane": [
+  "jalals",
+  "jalal"
+ ],
+ "unique-ravenlore": [
+  "raven lore"
+ ],
+ "unique-schaefers-hammer": [
+  "schaefers"
+ ],
+ "unique-thunderstroke": [
+  "tstroke",
+  "t stroke"
+ ],
+ "unique-lidless-wall": [
+  "lidless"
+ ],
+ "unique-snowclash": [
+  "snow clash"
+ ],
+ "unique-shaftstop": [
+  "shaft"
+ ],
+ "unique-duriels-shell": [
+  "duriels"
+ ],
+ "unique-guardian-angel": [
+  "ga"
+ ],
+ "unique-magefist": [
+  "mage fist",
+  "magefists"
+ ],
+ "unique-leviathan": [
+  "levi"
+ ],
+ "unique-death-cleaver": [
+  "cleaver"
+ ],
+ "unique-stormlash": [
+  "storm lash"
+ ],
+ "unique-heavens-light": [
+  "heavens light"
+ ],
+ "unique-razors-edge": [
+  "razors"
+ ],
+ "unique-steel-carapace": [
+  "carapace"
+ ],
+ "unique-cold-rupture": [
+  "cold sunder",
+  "cold sunder charm"
+ ],
+ "unique-flame-rift": [
+  "fire sunder",
+  "fire sunder charm"
+ ],
+ "unique-crack-of-the-heavens": [
+  "light sunder",
+  "lightning sunder charm"
+ ],
+ "unique-rotting-fissure": [
+  "poison sunder",
+  "psn sunder"
+ ],
+ "unique-bone-break": [
+  "phys sunder",
+  "physical sunder charm"
+ ],
+ "unique-black-cleft": [
+  "magic sunder",
+  "magic sunder charm"
+ ],
+ "unique-nokozan-relic": [
+  "nokozan"
+ ],
+ "unique-infernostride": [
+  "inferno strides"
+ ],
+ "unique-lycanders-aim": [
+  "lycanders bow"
+ ],
+ "unique-ondals-wisdom": [
+  "ondals"
+ ],
+ "unique-mang-songs-lesson": [
+  "mang songs",
+  "mangs"
+ ],
+ "setitem-tal-rashas-adjudication": [
+  "tal ammy",
+  "tals ammy",
+  "tals amulet"
+ ],
+ "setitem-tal-rashas-guardianship": [
+  "tal armor",
+  "tals armor"
+ ],
+ "setitem-tal-rashas-fine-spun-cloth": [
+  "tal belt",
+  "tals belt"
+ ],
+ "setitem-tal-rashas-horadric-crest": [
+  "tal mask",
+  "tals mask",
+  "tals helm"
+ ],
+ "setitem-tal-rashas-lidless-eye": [
+  "tal orb",
+  "tals orb"
+ ],
+ "set-tal-rashas-wrappings": [
+  "tals",
+  "tal set",
+  "tal rasha set"
+ ],
+ "set-immortal-king": [
+  "ik",
+  "ik set"
+ ],
+ "setitem-immortal-kings-stone-crusher": [
+  "ik maul"
+ ],
+ "setitem-immortal-kings-will": [
+  "ik helm"
+ ],
+ "setitem-immortal-kings-soul-cage": [
+  "ik armor"
+ ],
+ "set-trang-ouls-avatar": [
+  "trangs",
+  "trang set"
+ ],
+ "setitem-trang-ouls-claws": [
+  "trang gloves",
+  "trangs gloves"
+ ],
+ "set-natalyas-odium": [
+  "nats",
+  "nat set"
+ ],
+ "set-mavinas-battle-hymn": [
+  "mavs",
+  "mavina set"
+ ],
+ "set-aldurs-watchtower": [
+  "aldurs"
+ ],
+ "setitem-aldurs-advance": [
+  "aldurs boots"
+ ],
+ "set-griswolds-legacy": [
+  "griswolds",
+  "gris set"
+ ],
+ "setitem-griswolds-redemption": [
+  "gris scepter"
+ ],
+ "setitem-guillaumes-face": [
+  "gface",
+  "guillaumes",
+  "g face"
+ ],
+ "setitem-laying-of-hands": [
+  "loh"
+ ],
+ "set-angelic-raiment": [
+  "angelics",
+  "angelic"
+ ],
+ "setitem-angelic-wings": [
+  "angelic ammy"
+ ],
+ "setitem-bul-kathos-sacred-charge": [
+  "bk sword"
+ ],
+ "set-sigons-complete-steel": [
+  "sigons"
+ ],
+ "set-the-disciple": [
+  "disciple"
+ ],
+ "set-orphans-call": [
+  "orphans"
+ ],
+ "set-sanders-folly": [
+  "mcauleys",
+  "mcauleys folly"
+ ],
+ "runeword-enigma": [
+  "nigma",
+  "enig"
+ ],
+ "runeword-heart-of-the-oak": [
+  "hoto",
+  "oak"
+ ],
+ "runeword-call-to-arms": [
+  "cta",
+  "battle orders weapon",
+  "bo weapon"
+ ],
+ "runeword-breath-of-the-dying": [
+  "botd",
+  "ebotd"
+ ],
+ "runeword-infinity": [
+  "inf",
+  "infi"
+ ],
+ "runeword-fortitude": [
+  "fort",
+  "forti"
+ ],
+ "runeword-chains-of-honor": [
+  "coh"
+ ],
+ "runeword-hand-of-justice": [
+  "hoj"
+ ],
+ "runeword-last-wish": [
+  "lw"
+ ],
+ "runeword-ancients-pledge": [
+  "ap",
+  "pledge"
+ ],
+ "runeword-crescent-moon": [
+  "cmoon"
+ ],
+ "runeword-insight": [
+  "merc mana polearm"
+ ],
+ "runeword-beast": [
+  "fanaticism axe"
+ ],
+ "runeword-exile": [
+  "defiance shield"
+ ],
+ "runeword-faith": [
+  "faith bow"
+ ],
+ "runeword-grief": [
+  "grief pb"
+ ],
+ "runeword-flickering-flame": [
+  "ff",
+  "flick"
+ ],
+ "runeword-voice-of-reason": [
+  "vor"
+ ],
+ "runeword-kingslayer": [
+  "ks"
+ ],
+ "runeword-treachery": [
+  "treach"
+ ],
+ "runeword-phoenix": [
+  "pheonix"
+ ],
+ "runeword-spirit": [
+  "spirit monarch",
+  "spirit sword"
+ ],
+ "runeword-hysteria": [
+  "hustle",
+  "hustle armor"
+ ],
+ "runeword-mania": [
+  "hustle",
+  "hustle weapon"
+ ],
+ "runeword-doom": [
+  "holy freeze axe"
+ ],
+ "runeword-stealth": [
+  "leveling armor"
+ ],
+ "runeword-lionheart": [
+  "lion heart"
+ ],
+ "base-phase-blade": [
+  "pb"
+ ],
+ "base-berserker-axe": [
+  "zerker axe",
+  "bzerker",
+  "zerker"
+ ],
+ "base-archon-plate": [
+  "ap base",
+  "archon"
+ ],
+ "base-mage-plate": [
+  "mp armor"
+ ],
+ "base-giant-thresher": [
+  "gt"
+ ],
+ "base-monarch": [
+  "4 socket shield",
+  "4os monarch"
+ ],
+ "base-thunder-maul": [
+  "tmaul"
+ ],
+ "base-colossus-blade": [
+  "cb sword"
+ ],
+ "base-cryptic-axe": [
+  "ca polearm"
+ ],
+ "base-colossus-voulge": [
+  "cv"
+ ],
+ "base-sacred-targe": [
+  "targe"
+ ],
+ "base-grand-charm": [
+  "gc",
+  "skiller",
+  "skillers"
+ ],
+ "base-small-charm": [
+  "sc"
+ ],
+ "base-key-of-terror": [
+  "terror key"
+ ],
+ "base-key-of-hate": [
+  "hate key"
+ ],
+ "base-key-of-destruction": [
+  "dest key"
+ ],
+ "base-token-of-absolution": [
+  "respec",
+  "token",
+  "reset skills"
+ ],
+ "cube-1-key-of-terror-1-key-of-hate-1-key-of-destruction-to-portal-to-matrons-den-forgotten-sands-furnace-of-pain-random": [
+  "pandemonium keys",
+  "pandemonium portal",
+  "uber keys",
+  "key portals",
+  "ubers"
+ ],
+ "cube-1-diablos-horn-1-baals-eye-1-mephistos-brain-to-portal-to-tristram-pandemonium-finale": [
+  "uber tristram",
+  "ubers portal",
+  "organs"
+ ],
+ "cube-1-hel-rune-scroll-of-town-portal-1-socketed-item-to-clear-sockets-on-item": [
+  "remove runes",
+  "unsocket",
+  "unsocket item",
+  "remove runes from item",
+  "remove gems",
+  "clear sockets"
+ ],
+ "cube-wirts-leg-tome-of-town-portal-to-portal-to-the-secret-cow-level": [
+  "cow level",
+  "secret cow level",
+  "cows",
+  "cow portal"
+ ],
+ "cube-3-perfect-gems-any-1-magic-item-to-re-rolled-magic-item": [
+  "reroll magic item",
+  "reroll grand charm",
+  "reroll charm"
+ ]
+}

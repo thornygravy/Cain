@@ -1,0 +1,7 @@
+.git
+.github
+tests
+docs
+cain.db
+**/__pycache__
+*.md

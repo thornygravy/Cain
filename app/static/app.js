@@ -1,0 +1,314 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const main = $('#main'), input = $('#q');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('cain.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('cain.' + k, JSON.stringify(v)); } catch {} } };
+const MODES = { classic: 'Classic', lod: 'LoD', rotw: 'RotW' };
+const LONG = { classic: 'Classic', lod: 'Lord of Destruction', rotw: 'Reign of the Warlock' };
+const CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+let meta, mode, tree = [], names = {}, turn = 0, open = new Set(store.get('open', ['items'])), path = new Set(), have = new Set(store.get('runes', []));
+
+async function api(path) {
+  const r = await fetch(`/api/${path}`);
+  if (!r.ok) { const e = new Error('api'); e.status = r.status; e.detail = (await r.json().catch(() => ({}))).detail; throw e; }
+  return r.json();
+}
+const href = id => `#/e/${encodeURIComponent(id)}`;
+const cat = id => `#/c/${id}`;
+const pic = (e, size) => e.img ? `<img src="/api/image/${encodeURIComponent(e.id)}" alt="" loading="lazy" data-slot="${esc(e.slot)}" data-size="${size}">` : icon(e.slot, size);
+const name = (e, cls = 'row-name') => `<a class="${cls} q-${e.kind}" href="${href(e.id)}">${esc(e.name)}</a>`;
+const runeName = id => id.replace('rune-', '').replace(/^./, c => c.toUpperCase());
+const runeChips = ids => ids.map(r => `<a class="chip" href="${href(r)}">${runeName(r)}</a>`).join(' ');
+document.addEventListener('error', ev => { const i = ev.target; if (i.tagName === 'IMG' && i.dataset.slot) i.outerHTML = icon(i.dataset.slot, i.dataset.size); }, true);
+
+/* ---------- sidebar ---------- */
+function drawTree(current = '') {
+  const node = n => {
+    const isOpen = open.has(n.id) || path.has(n.id), kids = n.children.length;
+    return `<li><div class="tree-row${n.id === current ? ' is-current' : ''}">${kids ? `<button class="chev" type="button" data-toggle="${n.id}" aria-expanded="${isOpen}" aria-label="${esc(n.name)}">${CHEV}</button>` : '<span class="gap"></span>'}
+      <a class="tree-link" href="${cat(n.id)}"${n.id === current ? ' aria-current="page"' : ''}><span>${esc(n.name)}</span><span class="count">${n.count}</span></a></div>${kids && isOpen ? `<ul>${n.children.map(node).join('')}</ul>` : ''}</li>`;
+  };
+  $('#tree').innerHTML = `<ul>${tree.map(node).join('')}</ul>`;
+}
+function plainTree() { path.clear(); drawTree(); }
+function reveal(id) {
+  const parts = id.split('/');
+  path = new Set(parts.map((_, i) => parts.slice(0, i + 1).join('/')));  // open while you're in it, without changing what you opened yourself
+  drawTree(id);
+  $('#tree .is-current')?.scrollIntoView({ block: 'nearest' });
+}
+$('#tree').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-toggle]');
+  if (!b) { if (ev.target.closest('a')) closeNav(); return; }
+  const id = b.dataset.toggle;
+  if (open.has(id) || path.has(id)) { open.delete(id); path.delete(id); } else open.add(id);
+  store.set('open', [...open]);
+  drawTree($('#tree [aria-current]')?.getAttribute('href').slice(4) || '');
+  $(`#tree [data-toggle="${id}"]`)?.focus();
+});
+const closeNav = () => { document.body.classList.remove('nav-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); };
+$('#menuBtn').onclick = () => { const on = document.body.classList.toggle('nav-open'); $('#menuBtn').setAttribute('aria-expanded', on); };
+$('#scrim').onclick = closeNav;
+
+/* ---------- modes and theme ---------- */
+async function setMode(m, redraw = true) {
+  mode = m; store.set('mode', m);
+  document.querySelectorAll('#modes button').forEach(b => { const on = b.dataset.mode === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  const t = await api(`${m}/tree`);
+  if (mode !== m) return;
+  tree = t; names = {};
+  (function walk(ns) { ns.forEach(n => { names[n.id] = n.name; walk(n.children); }); })(tree);
+  $('#status').textContent = `${meta.counts[m].toLocaleString()} entries`;
+  if (redraw) route();
+}
+$('#modes').onclick = ev => { const b = ev.target.closest('button'); if (b) setMode(b.dataset.mode); };
+$('#modes').onkeydown = ev => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], ks = Object.keys(MODES);
+  if (d) { ev.preventDefault(); const m = ks[(ks.indexOf(mode) + d + 3) % 3]; setMode(m); $(`#modes [data-mode="${m}"]`).focus(); }
+};
+const THEMES = { auto: ['Theme: same as device', 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16'], dark: ['Theme: dark', 'M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z'], light: ['Theme: light', 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5'] };
+function theme(next) {
+  let t = document.documentElement.dataset.theme || 'auto';
+  if (next) {
+    t = { auto: 'dark', dark: 'light', light: 'auto' }[t];
+    t === 'auto' ? delete document.documentElement.dataset.theme : document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('cain.theme', t); } catch {}
+  }
+  $('#themeBtn').innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${THEMES[t][1]}"/></svg>`;
+  $('#themeBtn').title = THEMES[t][0]; $('#themeBtn').setAttribute('aria-label', THEMES[t][0]);
+}
+$('#themeBtn').onclick = () => theme(true);
+
+/* ---------- pieces ---------- */
+function crumbs(id, last) {
+  const parts = id.split('/'), out = ['<a href="#/">Cain</a>'];
+  parts.forEach((_, i) => { const p = parts.slice(0, i + 1).join('/'); if (names[p] && (last || i < parts.length - 1)) out.push(`<a href="${cat(p)}">${esc(names[p])}</a>`); });
+  return `<nav class="crumbs" aria-label="Breadcrumb">${out.join('<i>/</i>')}</nav>`;
+}
+function light(text, qs) {
+  if (!qs?.length) return esc(text);
+  const re = new RegExp(`(${qs.map(q => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'ig');
+  return text.split(re).map((t, i) => i % 2 ? `<mark>${esc(t)}</mark>` : esc(t)).join('');
+}
+function row(e, opt = {}) {
+  const bits = [];
+  if (e.kind === 'runeword') bits.push(`<span>${runeChips(e.runes)}</span>`, esc(e.type));
+  else if (e.kind === 'cube' || e.kind === 'craft') bits.push(esc(e.sub));
+  else if (e.sub) bits.push(esc(e.sub));
+  if (e.level > 1) bits.push(`Level ${e.level}`);
+  (e.tags || []).forEach(t => bits.push(`<span class="tag">${esc(t)}</span>`));
+  const why = opt.q && e.why?.length ? `<div class="why">${e.why.map(l => light(l, opt.q)).join(' &middot; ')}</div>` : '';
+  const lines = e.lines || [];
+  return `<div class="row"><a class="thumb" href="${href(e.id)}" tabindex="-1" aria-hidden="true">${pic(e, 28)}</a><div>${name(e)}<div class="meta">${bits.map(b => b.startsWith('<') ? b : `<span>${b}</span>`).join('')}</div>${why}</div>
+    ${lines.length ? `<button class="btn" type="button" data-more aria-expanded="false" aria-label="Show stats for ${esc(e.name)}">View</button><div class="more" hidden>${lines.map(l => `<div class="stat">${esc(l)}</div>`).join('')}${e.kind === 'unique' || e.kind === 'setitem' ? `<div><a class="lk" href="${href(e.id)}">Open ${esc(e.name)}</a></div>` : ''}</div>` : '<span></span>'}</div>`;
+}
+main.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-more]');
+  if (b) { const p = b.nextElementSibling; p.hidden = !p.hidden; b.textContent = p.hidden ? 'View' : 'Hide'; b.setAttribute('aria-expanded', !p.hidden); }
+});
+const show = (html, title) => { main.innerHTML = `<div class="page">${html}</div>`; document.title = title ? `${title} - Cain` : 'Cain'; };
+
+/* ---------- pages ---------- */
+function home() {
+  plainTree();
+  const seen = store.get('seen', []);
+  const cards = tree.flatMap(t => t.id === 'items' ? t.children : [t]);
+  const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes' };
+  const tries = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'jah ith ber', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'jah ith ber'] }[mode];
+  show(`<div class="head"><h1>${LONG[mode]}</h1><div class="sub tries"><span>Try</span>${tries.map(t => `<a class="btn" href="#/s/${encodeURIComponent(t)}">${t}</a>`).join('')}</div></div>
+    <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span><span class="count">${c.count}</span></a>`).join('')}</div>
+    ${seen.length ? `<h2>Recently viewed</h2><div class="links">${seen.map(link).join('')}</div>` : ''}`);
+}
+const link = e => `<a href="${href(e.id)}"><b class="q-${e.kind}">${esc(e.name)}</b><small>${esc(e.kind === 'runeword' ? e.runes.map(runeName).join(' ') + ' in ' + e.type : e.sub)}</small></a>`;
+
+async function category(id, my) {
+  const rows = await api(`${mode}/list/${id}`);
+  if (my !== turn) return;
+  reveal(id);
+  const title = names[id] || id;
+  const parent = id.startsWith('items/') || id.startsWith('classes/') ? { 'items/unique': 'Unique ', 'items/base': 'Base ' }[id.split('/').slice(0, 2).join('/')] : '';
+  const head = `${crumbs(id)}<div class="head"><h1>${esc(parent && id.split('/').length > 2 ? parent + title : id.startsWith('runewords/') ? title + ' Runewords' : title)}</h1><div class="sub" id="n"></div></div>`;
+  if (id === 'runes') return runesPage(head, rows);
+  if (id.startsWith('gems')) return gemsPage(head, rows);
+  if (id.startsWith('items/base')) return basePage(head, rows);
+  listPage(id, head, rows);
+}
+const total = (n, all, what) => { $('#n').textContent = n === all ? `${n} ${what}` : `${n} of ${all} ${what}`; };
+
+function listPage(id, head, rows) {
+  const rw = id.startsWith('runewords'), key = store.get('sort', 'name');
+  const kids = (tree.flatMap(function f(t) { return [t, ...t.children.flatMap(f)]; }).find(t => t.id === id)?.children || []);
+  const kinds = [...new Set(rows.map(r => r.kind))];
+  const KIND = { unique: 'Uniques', setitem: 'Set items', set: 'Sets', base: 'Base items', runeword: 'Runewords' };
+  if (id === 'items/set') rows = rows.filter(r => r.kind === 'set');
+  const cube = id.startsWith('cube') || id.startsWith('crafting');
+  const socks = [...new Set(rows.map(r => r.sock).filter(Boolean))].sort();
+  show(`${head}${kids.length && !rw && !cube ? `<div class="folders" style="margin-bottom:22px">${kids.map(k => `<a class="folder" href="${cat(k.id)}"><span>${esc(k.name)}</span><span class="count">${k.count}</span></a>`).join('')}</div>` : ''}
+    <div class="tools"><input id="f" type="search" placeholder="Filter this list" aria-label="Filter this list">
+    ${id.startsWith('classes/') && kinds.length > 1 ? `<select id="kind" aria-label="Kind"><option value="">Everything</option>${kinds.map(k => `<option value="${k}">${KIND[k] || k}</option>`).join('')}</select>` : ''}
+    ${rw ? `<select id="sock" aria-label="Sockets"><option value="">Any sockets</option>${socks.map(s => `<option value="${s}">${s} sockets</option>`).join('')}</select>` : ''}
+    ${cube ? '' : `<select id="lvl" aria-label="Required level"><option value="">Any level</option>${[20, 30, 40, 50, 60, 70, 80].map(l => `<option value="${l}">Up to level ${l}</option>`).join('')}</select>
+    <select id="sort" aria-label="Sort"><option value="name">By name</option><option value="level">By level</option></select>`}
+    ${rw ? `<button class="btn" id="mine" type="button" aria-pressed="${have.size > 0}" aria-expanded="false">Runes I have</button>` : ''}</div>
+    ${rw ? '<div class="runepick" id="pick" hidden></div>' : ''}<div class="rows" id="rows"></div>`, names[id]);
+  if ($('#sort')) $('#sort').value = key;
+  const draw = () => {
+    const f = $('#f').value.toLowerCase().split(/\s+/).filter(Boolean), sk = $('#sock')?.value, lv = $('#lvl')?.value, kd = $('#kind')?.value, by = $('#sort')?.value;
+    let out = rows.filter(r => {
+      const text = `${r.name} ${r.sub || ''} ${r.type || ''} ${(r.aka || []).join(' ')} ${(r.lines || []).join(' ')}`.toLowerCase();
+      if (!f.every(w => text.includes(w)) || (sk && r.sock != sk) || (lv && (r.level || 0) > +lv) || (kd && r.kind !== kd)) return false;
+      if (rw && have.size) { const bag = [...have]; return r.runes.every(x => bag.includes(x)); }
+      return true;
+    });
+    if (cube) out.sort((a, b) => (a.num || 0) - (b.num || 0));
+    else out.sort((a, b) => (by === 'level' ? (a.level || 0) - (b.level || 0) : 0) || a.name.localeCompare(b.name));
+    total(out.length, rows.length, id === 'items/set' ? 'sets' : cube ? 'recipes' : rw ? 'runewords' : 'entries');
+    $('#rows').innerHTML = out.map(r => row(r)).join('') || `<p class="none">Nothing matches these filters.${rw && have.size ? ' Add more runes, or clear the ones you picked.' : ''}</p>`;
+  };
+  main.querySelectorAll('.tools input, .tools select').forEach(el => el.oninput = () => { if (el.id === 'sort') store.set('sort', el.value); draw(); });
+  if (rw) runePicker(draw);
+  draw();
+}
+async function runePicker(draw) {
+  const box = $('#pick'), btn = $('#mine');
+  btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', !box.hidden); };
+  const runes = (await api(`${mode}/list/runes`)).sort((a, b) => a.num - b.num);
+  if (!box.isConnected) return;
+  const paint = () => {
+    box.innerHTML = `<p>Pick the runes you have to see only the runewords you can make. Doubles count as one. <button class="btn" type="button" id="wipe"${have.size ? '' : ' hidden'}>Clear ${have.size}</button></p>` +
+      runes.map(r => `<button class="chip" type="button" data-rune="${r.id}" aria-pressed="${have.has(r.id)}">${runeName(r.id)}</button>`).join('');
+    btn.setAttribute('aria-pressed', have.size > 0); btn.textContent = have.size ? `Runes I have (${have.size})` : 'Runes I have';
+  };
+  box.onclick = ev => {
+    const r = ev.target.closest('[data-rune]')?.dataset.rune;
+    if (r) have.has(r) ? have.delete(r) : have.add(r); else if (ev.target.id === 'wipe') have.clear(); else return;
+    store.set('runes', [...have]); paint(); draw(); box.querySelector(`[data-rune="${r}"]`)?.focus();
+  };
+  paint();
+}
+const cell = (e, where) => (e.sections || []).filter(s => s.title.includes(where)).flatMap(s => s.lines).map(esc).join('<br>');
+function runesPage(head, rows) {
+  rows.sort((a, b) => a.num - b.num);
+  show(`${head}<div class="scroll"><table class="stackable"><thead><tr><th class="n">#</th><th>Rune</th><th class="n">Level</th><th>Weapon</th><th>Armor and helm</th><th>Shield</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td class="n" data-l="#">${r.num}</td><td class="nw">${name(r)}</td><td class="n" data-l="Level">${r.level || ''}</td><td data-l="Weapon">${cell(r, 'Weapon')}</td><td data-l="Armor">${cell(r, 'Armor')}</td><td data-l="Shield">${cell(r, 'Shield')}</td></tr>`).join('')}</tbody></table></div>`, 'Runes');
+  total(rows.length, rows.length, 'runes');
+}
+function gemsPage(head, rows) {
+  rows.sort((a, b) => a.type.localeCompare(b.type) || a.num - b.num);
+  show(`${head}<div class="scroll"><table class="stackable"><thead><tr><th>Gem</th><th class="n">Level</th><th>Weapon</th><th>Armor and helm</th><th>Shield</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td>${name(r)}</td><td class="n" data-l="Level">${r.level || ''}</td><td data-l="Weapon">${cell(r, 'Weapon')}</td><td data-l="Armor">${cell(r, 'Armor')}</td><td data-l="Shield">${cell(r, 'Shield')}</td></tr>`).join('')}</tbody></table></div>`, 'Gems');
+  total(rows.length, rows.length, 'gems');
+}
+function basePage(head, rows) {
+  const fact = (e, k) => (e.facts || []).find(f => f[0] === k)?.[1] ?? '';
+  const armor = rows.some(r => fact(r, 'Defense')), weapon = rows.some(r => fact(r, 'One-Hand Damage') || fact(r, 'Two-Hand Damage') || fact(r, 'Throw Damage'));
+  const dmg = e => [['One-Hand Damage', ''], ['Two-Hand Damage', ' two-hand'], ['Throw Damage', ' thrown']].map(([k, t]) => fact(e, k) && fact(e, k) + t).filter(Boolean).join(', ');
+  const cols = [['Name', e => e.name], ['Type', e => e.type], ['Tier', e => e.tier || '', e => ['Normal', 'Exceptional', 'Elite'].indexOf(e.tier)], ...(armor ? [['Defense', e => fact(e, 'Defense'), 0, 1]] : []), ...(weapon ? [['Damage', dmg], ['Speed', e => String(fact(e, 'Base Speed')).replace(/[[\]]/g, ''), 0, 1]] : []),
+    ['Str', e => fact(e, 'Required Strength'), 0, 1], ['Dex', e => fact(e, 'Required Dexterity'), 0, 1], ['Level', e => e.level || '', 0, 1], ['Sockets', e => e.sock || '', 0, 1]];
+  let sort = 0, dir = 1;
+  show(`${head}<div class="tools"><input id="f" type="search" placeholder="Filter this list" aria-label="Filter this list"><select id="tier" aria-label="Tier"><option value="">Any tier</option><option>Normal</option><option>Exceptional</option><option>Elite</option></select>
+    <select id="sock" aria-label="Sockets"><option value="">Any sockets</option>${[2, 3, 4, 5, 6].map(s => `<option value="${s}">${s}+ sockets</option>`).join('')}</select></div><div class="scroll"><table class="stackable" id="t"></table></div>`, 'Base Items');
+  const draw = () => {
+    const f = $('#f').value.toLowerCase(), t = $('#tier').value, s = +$('#sock').value, val = cols[sort][2] || cols[sort][1];
+    const num = v => { const n = parseFloat(v); return Number.isNaN(n) ? v === '' ? -1e9 : v : n; };
+    const out = rows.filter(r => `${r.name} ${r.type}`.toLowerCase().includes(f) && (!t || r.tier === t) && (r.sock || 0) >= s)
+      .sort((a, b) => { const x = num(val(a)), y = num(val(b)); return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) || a.name.localeCompare(b.name); });
+    $('#t').innerHTML = `<thead><tr>${cols.map((c, i) => `<th${c[3] ? ' class="n"' : ''}${i === sort ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-s="${i}">${c[0]}${i === sort ? dir > 0 ? ' ↑' : ' ↓' : ''}</button></th>`).join('')}</tr></thead><tbody>${out.map(r =>
+      `<tr>${cols.map((c, i) => i ? `<td${c[3] ? ' class="n"' : ''} data-l="${c[0]}">${esc(c[1](r))}</td>` : `<td>${name(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    total(out.length, rows.length, 'base items');
+  };
+  $('#t').onclick = ev => { const b = ev.target.closest('[data-s]'); if (b) { const i = +b.dataset.s; dir = i === sort ? -dir : 1; sort = i; draw(); $(`#t [data-s="${i}"]`).focus(); } };
+  main.querySelectorAll('.tools input, .tools select').forEach(el => el.oninput = draw);
+  draw();
+}
+
+async function entry(id, my) {
+  let e;
+  try { e = await api(`${mode}/entry/${encodeURIComponent(id)}`); }
+  catch (err) {
+    if (my !== turn) return;
+    const others = err.detail?.modes || [];
+    plainTree();
+    if (!others.length) return show('<h1>Not found</h1><p class="sub">There is no entry with that address. Try searching for it.</p>', 'Not found');
+    const o = await api(`${others[0]}/entry/${encodeURIComponent(id)}`);
+    if (my !== turn) return;
+    show(`<h1>${esc(o.name)}</h1><p class="sub">This isn't in ${LONG[mode]}.</p><p>${others.map(m => `<button class="btn" data-go="${m}">See it in ${MODES[m]}</button>`).join(' ')}</p>`, o.name);
+    return;
+  }
+  if (my !== turn) return;
+  store.set('seen', [{ id: e.id, name: e.name, kind: e.kind, sub: e.sub, type: e.type, runes: e.runes }, ...store.get('seen', []).filter(s => s.id !== id)].slice(0, 8));
+  const home = e.cats[0], recipe = e.kind === 'cube' || e.kind === 'craft';
+  reveal(home);
+  const ref = i => e.refs[i], lines = e.sections.filter(s => s.lines), links = e.sections.filter(s => s.links);
+  const first = lines[0]?.title;
+  const diff = Object.entries(e.modes).filter(([, v]) => v === 'differs').map(([m]) => m), same = Object.keys(e.modes).filter(m => e.modes[m] === 'same');
+  const ings = recipe ? `<h3>Put in the cube</h3><ul class="ings">${e.ings.map(i => `<li><b>${i.qty}</b>${i.id ? name(ref(i.id), 'lk') : esc(i.text)}</li>`).join('')}</ul>${e.out ? `<h3>You get</h3>${name(ref(e.out))}` : ''}` : '';
+  show(`${crumbs(home, true)}<div class="entry"><article class="tip"><div class="pic">${pic(e, 68)}</div><h1 class="q-${e.kind}">${esc(e.name)}</h1>
+    ${recipe ? '' : `<div class="base">${e.base ? `<a class="lk" href="${href(e.base)}">${esc(e.sub)}</a>` : esc(e.sub || '')}</div>`}${e.runes ? `<div class="runes">${runeChips(e.runes)}</div>` : ''}
+    ${e.facts?.length ? `<div class="facts">${e.facts.map(([k, v]) => `<div><span>${esc(k)}:</span> ${esc(v)}</div>`).join('')}</div>` : ''}${ings}
+    ${lines.map(s => `${s.title === first && s.title === 'Stats' ? '' : `<h3>${esc(s.title)}</h3>`}${s.lines.map(l => `<div class="stat${s.dim ? ' dim' : s.set ? ' set' : ''}">${esc(l)}</div>`).join('')}`).join('')}
+    ${e.tags?.length ? `<div class="tags">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</article>
+    <div class="side">${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+    ${diff.length ? `<p class="note">Different in ${diff.map(m => `<button type="button" data-go="${m}">${LONG[m]}</button>`).join(' and ')}.</p>` : ''}
+    ${e.base ? `<h2>Base Item</h2><div class="links">${link(ref(e.base))}</div>` : ''}
+    ${links.map(s => { const wide = s.title === 'Cube Recipes'; const items = s.links.map(l => link(ref(l))); const cut = items.length > 12 && s.fold ? 12 : items.length;
+      return `<h2>${esc(s.title)}${s.links.length > 3 ? ` <span class="count">${s.links.length}</span>` : ''}</h2><div class="links${wide ? ' wide' : ''}">${items.slice(0, cut).join('')}${cut < items.length ? `<div hidden class="rest" data-rest>${items.slice(cut).join('')}</div>` : ''}</div>${cut < items.length ? `<p><button class="btn" type="button" data-all>Show all ${items.length}</button></p>` : ''}`; }).join('')}
+    ${e.aka?.length ? `<h2>Also called</h2><p class="sub">${e.aka.map(esc).join(', ')}</p>` : ''}</div></div>`, e.name);
+}
+main.addEventListener('click', ev => {
+  const go = ev.target.closest('[data-go]'), all = ev.target.closest('[data-all]');
+  if (go) setMode(go.dataset.go);
+  if (all) { all.parentElement.previousElementSibling.querySelector('[data-rest]').hidden = false; all.parentElement.remove(); }
+});
+
+async function search(q, my) {
+  const rows = await api(`${mode}/search?q=${encodeURIComponent(q)}`);
+  if (my !== turn) return;
+  plainTree();
+  const qs = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  show(`<div class="head"><h1>“${esc(q)}”</h1><div class="sub">${rows.length ? `${rows.length} ${rows.length === 1 ? 'match' : 'matches'} in ${LONG[mode]}` : ''}</div></div>
+    ${rows.length ? `<div class="rows">${rows.map(r => row(r, { q: qs })).join('')}</div>` : `<p class="none">Nothing in ${LONG[mode]} matches. Try a nickname, part of a name, or what it does.</p>`}`, q);
+  main.scrollTop = 0;
+}
+
+/* ---------- routing ---------- */
+async function route() {
+  const my = ++turn, [, kind, ...rest] = location.hash.split('/'), arg = rest.join('/');
+  let text; try { text = decodeURIComponent(arg); } catch { text = arg; }
+  if (kind !== 's') input.value = ''; else if (document.activeElement !== input) input.value = text;
+  try {
+    if (kind === 'c') await category(text, my);
+    else if (kind === 'e') await entry(text, my);
+    else if (kind === 's' && text) await search(text, my);
+    else home();
+  } catch (e) {
+    if (my !== turn) return;
+    plainTree();
+    if (e.status === 404) show(`<h1>Nothing here in ${LONG[mode]}</h1><p class="sub">This category is empty in this version of the game. Switch versions at the top, or pick another from the sidebar.</p>`, 'Nothing here');
+    else show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>', 'Offline');
+  }
+}
+window.addEventListener('hashchange', () => { closeNav(); main.scrollTop = 0; route(); });
+let timer;
+input.oninput = () => { clearTimeout(timer); timer = setTimeout(() => {
+  const q = input.value.trim(), on = location.hash.startsWith('#/s/');
+  if (!q) { if (on) { history.replaceState(null, '', '#/'); route(); } return; }
+  history[on ? 'replaceState' : 'pushState'](null, '', `#/s/${encodeURIComponent(q)}`); route();
+}, 110); };
+$('#searchForm').onsubmit = async ev => {
+  ev.preventDefault(); clearTimeout(timer);
+  const q = input.value.trim(); if (!q) return;
+  const best = await api(`${mode}/search?q=${encodeURIComponent(q)}&limit=1`);
+  input.blur();
+  if (best[0]) location.hash = href(best[0].id);
+};
+$('#searchClear').onclick = () => { input.value = ''; input.oninput(); input.focus(); };
+document.addEventListener('keydown', ev => {
+  if (ev.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); input.focus(); input.select(); }
+  if (ev.key === 'Escape') { closeNav(); if (document.activeElement === input) input.blur(); }
+});
+(async () => {
+  theme();
+  try { meta = await api('meta'); } catch { return show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>'); }
+  await setMode(MODES[store.get('mode')] ? store.get('mode') : meta.default_mode);
+})();
