@@ -24,7 +24,7 @@ services:
     image: ghcr.io/thornygravy/cain:latest
     container_name: cain
     ports:
-      - 2000:2000              # change the left side if 2000 is taken
+      - 1264:1264              # change the left side if 1264 is taken
     security_opt:
       - no-new-privileges:true
     environment:
@@ -35,7 +35,7 @@ services:
 ```
 <br>
 
-Then open `http://<your-server-ip>:2000` in a browser. The whole wiki is inside the image, so there is no database to set up and nothing to back up.
+Then open `http://<your-server-ip>:1264` in a browser. The whole wiki is inside the image, so there is no database to set up and nothing to back up.
 
 There is no sign-in. If you want it reachable from outside, put it behind a reverse proxy or tunnel that asks for a login.
 
@@ -46,7 +46,7 @@ There is no sign-in. If you want it reachable from outside, put it behind a reve
 | `CAIN_DEFAULT_MODE` | `lod` | The game version a new browser starts on: `classic`, `lod` or `rotw`. Each browser remembers its own choice after that. |
 | `CAIN_IMAGES` | `/images` | Folder inside the container that item pictures are read from. |
 | `CAIN_LOG_LEVEL` | `info` | `debug` for more detail, `warning` for less. |
-| `PORT` | `2000` | Port inside the container. |
+| `PORT` | `1264` | Port inside the container. |
 
 Cain runs as user `1000:1000` and never writes anything, so the pictures folder only has to be readable.
 

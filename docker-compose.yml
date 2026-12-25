@@ -3,7 +3,7 @@ services:
     image: ghcr.io/thornygravy/cain:latest
     container_name: cain
     ports:
-      - 2000:2000              # change the left side if 2000 is taken
+      - 1264:1264              # change the left side if 1264 is taken
     security_opt:
       - no-new-privileges:true
     environment:
