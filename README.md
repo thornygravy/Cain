@@ -1,4 +1,4 @@
-<p align="center"><img src="app/static/mark.svg" alt="" height="80"></p>
+<p align="center"><img src="app/static/logo-512.png" alt="Cain" height="128"></p>
 <h1 align="center">Cain</h1>
 <h3 align="center">Selfhosted Diablo II: Resurrected Wiki</h3>
 <p align="center">Every item, rune, runeword and cube recipe, on your own box. Works with the internet unplugged.</p>
