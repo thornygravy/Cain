@@ -11,10 +11,9 @@
 ## Features
 
 - **Three modes:** Classic, Lord of Destruction and Reign of the Warlock, that you can toggle at the top. Tells you when another version differs.
-- **Search:** finds things by name, typo (`enigam`), nickname (`shako`, `botd`), runes (`jah ith ber`) or what they do (`armor that lets me teleport`). `/` jumps to the box and Enter opens the best match.
-- **Runes I have:** pick your runes to see only the runewords you can make.
-- **Linked up:** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
-- **Phone friendly**, with light and dark themes.
+- **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" with bring up Enigma for example.
+- **Runeword Awareness:** pick your runes to see only the runewords you can make.
+- **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/find-dark.png">
