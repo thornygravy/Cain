@@ -7,6 +7,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/item-dark.png">
   <img src="docs/screenshots/item-light.png" alt="The Enigma page, with its stats, runes and every base it fits" width="900">
 </picture></p>
+<br>
 
 ## Features
 
@@ -14,6 +15,7 @@
 - **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" with bring up Enigma for example.
 - **Runeword Awareness:** pick your runes to see only the runewords you can make.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
+<br>
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/find-dark.png">
