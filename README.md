@@ -2,6 +2,7 @@
 <h1 align="center">Cain</h1>
 <h3 align="center">Selfhosted Diablo II: Resurrected Wiki</h3>
 <p align="center">Every item, rune, runeword and cube recipe, on your own box. Works with the internet unplugged.</p>
+<br>
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/item-dark.png">
