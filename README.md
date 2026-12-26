@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Three versions of the game:** Classic, Lord of Destruction and Reign of the Warlock, switched at the top. Each has its own stats, and a page tells you when another version differs.
+- **Three modes:** Classic, Lord of Destruction and Reign of the Warlock, that you can toggle at the top. Tells you when another version differs.
 - **Search:** finds things by name, typo (`enigam`), nickname (`shako`, `botd`), runes (`jah ith ber`) or what they do (`armor that lets me teleport`). `/` jumps to the box and Enter opens the best match.
 - **Runes I have:** pick your runes to see only the runewords you can make.
 - **Linked up:** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
