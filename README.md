@@ -1,7 +1,7 @@
 <p align="center"><img src="app/static/logo-512.png" alt="Cain" height="128"></p>
 <h1 align="center">Cain</h1>
 <h3 align="center">Selfhosted Diablo II: Resurrected Wiki</h3>
-<p align="center">Every item, rune, runeword and cube recipe, on your own box. Works with the internet unplugged.</p>
+<p align="center">Every item, rune, runeword and cube recipe, at your fingertips. Highly customizable. The definitive D2 tool. </p>
 <br>
 
 <p align="center"><picture>
