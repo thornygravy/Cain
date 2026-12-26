@@ -99,6 +99,6 @@ Skill trees for every class, monsters, areas and mercenaries, an attack speed ca
 
 ## License
 
-Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT).
+Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT). The title fonts are [Cinzel and Cinzel Decorative](app/static/fonts/OFL.txt) (SIL Open Font License).
 
 Diablo II: Resurrected and Reign of the Warlock are trademarks of Blizzard Entertainment. Cain is a non-commercial fan project and isn't affiliated with Blizzard.
