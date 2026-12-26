@@ -4,8 +4,8 @@
 <p align="center">Every item, rune, runeword and cube recipe, on your own box. Works with the internet unplugged.</p>
 
 <p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/entry-dark.png">
-  <img src="docs/screenshots/entry-light.png" alt="A runeword page with the category tree on the left" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/item-dark.png">
+  <img src="docs/screenshots/item-light.png" alt="The Enigma page, with its stats, runes and every base it fits" width="900">
 </picture></p>
 
 ## Features
@@ -15,6 +15,21 @@
 - **Runes I have:** pick your runes to see only the runewords you can make.
 - **Linked up:** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
 - **Phone friendly**, with light and dark themes.
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/find-dark.png">
+  <img src="docs/screenshots/find-light.png" alt="Searching for armor that lets me teleport finds Enigma" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/runes-dark.png">
+  <img src="docs/screenshots/runes-light.png" alt="Eight runes picked, and the ten runewords they can make" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.png">
+  <img src="docs/screenshots/phone-light.png" alt="Cain on a phone: the start page, a search and an item" width="760">
+</picture></p>
 
 ## Docker Compose
 
