@@ -12,7 +12,7 @@ SLANG = {
     "cb": "crushing blow", "ow": "open wounds", "ds": "deadly strike", "ed": "enhanced", "dr": "damage reduced", "pdr": "damage reduced", "mdr": "magic damage reduced",
     "cbf": "cannot be frozen", "cnbf": "cannot be frozen", "itd": "ignore target defense", "ar": "attack rating", "res": "resist", "resists": "resist", "resistance": "resist", "resistances": "resist",
     "allres": "all resist", "@res": "all resist", "ctc": "chance cast", "eth": "ethereal", "dmg": "damage", "def": "defense", "str": "strength", "dex": "dexterity", "vit": "vitality",
-    "ene": "energy", "hp": "life", "ltng": "lightning", "light": "lightning", "psn": "poison", "tele": "teleport", "bo": "battle orders", "bc": "battle command", "conc": "concentration",
+    "ene": "energy", "hp": "life", "ltng": "lightning", "light": "lightning", "psn": "poison", "tele": "teleport", "immunes": "immune", "immunity": "immune", "immunities": "immune", "merc": "mercenary", "mercs": "mercenary", "hireling": "mercenary", "alvl": "level", "tz": "terror zone", "nm": "nightmare", "wp": "waypoint", "bo": "battle orders", "bc": "battle command", "conc": "concentration",
     "fana": "fanaticism", "convic": "conviction", "medi": "meditation", "amp": "amplify damage", "decrep": "decrepify", "os": "socket", "sox": "sockets", "xp": "experience", "exp": "experience",
     "ammy": "amulet", "ammulet": "amulet", "armour": "armor", "chest": "body armor", "chestpiece": "body armor", "helmet": "helm", "hat": "helm", "sorc": "sorceress", "sorcs": "sorceress",
     "pally": "paladin", "pala": "paladin", "barb": "barbarian", "necro": "necromancer", "nec": "necromancer", "zon": "amazon", "ama": "amazon", "sin": "assassin", "assa": "assassin",
@@ -65,8 +65,10 @@ def entry_text(e):
     parts = [e["name"], e.get("sub", ""), e.get("type", ""), KIND_WORDS.get(e["kind"], ""), " ".join(e.get("tags", []))]
     parts += [str(v) for k, v in e.get("facts", []) if k in ("Tier", "Class", "Weight")]
     parts += [r.replace("rune-", "") for r in e.get("runes", [])]
+    parts += e.get("find", [])
     for s in e.get("sections", []): parts += s.get("lines", [])
     return " . ".join(parts)
 
 
-KIND_WORDS = {"unique": "unique", "setitem": "set item", "set": "set", "runeword": "runeword", "rune": "rune", "gem": "gem", "cube": "cube recipe", "craft": "crafted recipe craft", "base": "base"}
+KIND_WORDS = {"unique": "unique", "setitem": "set item", "set": "set", "runeword": "runeword", "rune": "rune", "gem": "gem", "cube": "cube recipe", "craft": "crafted recipe craft", "base": "base", "skill": "skill", "monster": "monster",
+              "boss": "boss monster", "area": "area zone map", "merc": "mercenary merc hireling"}

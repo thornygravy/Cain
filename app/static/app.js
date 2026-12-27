@@ -113,8 +113,8 @@ function home() {
   plainTree();
   const seen = store.get('seen', []);
   const cards = tree.flatMap(t => t.id === 'items' ? t.children : [t]);
-  const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes' };
-  const tries = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'jah ith ber', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'jah ith ber'] }[mode];
+  const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes', monsters: 'monster', areas: 'area', mercs: 'merc' };
+  const tries = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'blizzard', 'pindle', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'miasma bolt', 'pindle'] }[mode];
   show(`<div class="head"><h1>${LONG[mode]}</h1><div class="sub tries"><span>Try</span>${tries.map(t => `<a class="btn" href="#/s/${encodeURIComponent(t)}">${t}</a>`).join('')}</div></div>
     <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span><span class="count">${c.count}</span></a>`).join('')}</div>
     ${seen.length ? `<h2>Recently viewed</h2><div class="links">${seen.map(link).join('')}</div>` : ''}`);
@@ -126,8 +126,13 @@ async function category(id, my) {
   if (my !== turn) return;
   reveal(id);
   const title = names[id] || id;
-  const parent = id.startsWith('items/') || id.startsWith('classes/') ? { 'items/unique': 'Unique ', 'items/base': 'Base ' }[id.split('/').slice(0, 2).join('/')] : '';
-  const head = `${crumbs(id)}<div class="head"><h1>${esc(parent && id.split('/').length > 2 ? parent + title : id.startsWith('runewords/') ? title + ' Runewords' : title)}</h1><div class="sub" id="n"></div></div>`;
+  const up = id.split('/').slice(0, -1).join('/');
+  const full = { 'items/unique': `Unique ${title}`, 'items/unique/weapon': `Unique ${title}`, 'items/base': `Base ${title}`, 'items/base/weapon': `Base ${title}`, runewords: `${title} Runewords`,
+    areas: id === 'areas/85' ? title : `${title} Areas`, monsters: id.includes('act') ? `${title} Monsters` : title }[up] || (/^classes\/\w+\//.test(id) ? `${names[up]} ${title}` : title);
+  const head = `${crumbs(id)}<div class="head"><h1>${esc(full)}</h1><div class="sub" id="n"></div></div>`;
+  if (/^classes\/\w+(\/skills)?$/.test(id)) return treePage(id, head, rows, full);
+  if (id.startsWith('monsters')) return monsterPage(head, rows, full);
+  if (id.startsWith('areas')) return areaPage(id, head, rows, full);
   if (id === 'runes') return runesPage(head, rows);
   if (id.startsWith('gems')) return gemsPage(head, rows);
   if (id.startsWith('items/base')) return basePage(head, rows);
@@ -222,6 +227,61 @@ function basePage(head, rows) {
   draw();
 }
 
+/* ---------- skills, monsters, areas ---------- */
+function treePage(id, head, rows, title) {
+  const skills = rows.filter(r => r.kind === 'skill'), gear = rows.length - skills.length, cls = id.split('/').slice(0, 2).join('/');
+  const trees = [0, 1, 2].map(t => {
+    const own = skills.filter(s => s.tab[0] === t), at = Object.fromEntries(own.map(s => [s.id, s.tab]));
+    const x = c => (c - .5) * 100, y = r => (r - .5) * 100;
+    const lines = own.flatMap(s => (s.need || []).filter(n => at[n]).map(n => `<path d="M${x(at[n][2])} ${y(at[n][1])}L${x(s.tab[2])} ${y(s.tab[1])}"/>`)).join('');
+    return own.length ? `<section class="stree"><h2>${esc(own[0].tab[3])}</h2><div class="sgrid"><svg viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${own.sort((a, b) => a.tab[1] - b.tab[1] || a.tab[2] - b.tab[2]).map(s =>
+      `<a class="snode" href="${href(s.id)}" style="grid-area:${s.tab[1]}/${s.tab[2]}" title="${esc(s.lines[0])}"><b>${esc(s.name)}</b><small>Level ${s.level}</small></a>`).join('')}</div></section>` : '';
+  }).join('');
+  show(`${head}<div class="strees">${trees}</div>${gear ? `<div class="folders" style="margin-top:26px"><a class="folder" href="${cat(cls + '/gear')}">${icon('helm', 22)}<span>${esc(names[cls])} gear</span><span class="count">${gear}</span></a></div>` : ''}`, title);
+  total(skills.length, skills.length, 'skills');
+}
+const RES = ['Physical', 'Magic', 'Fire', 'Lightning', 'Cold', 'Poison'], DIFFS = ['Normal', 'Nightmare', 'Hell'];
+function monsterPage(head, rows, title) {
+  show(`${head}<div class="tools"><input id="f" type="search" placeholder="Filter this list" aria-label="Filter this list">
+    <select id="diff" aria-label="Difficulty">${DIFFS.map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select>
+    <select id="imm" aria-label="Immunity"><option value="">Any resistances</option>${RES.map((r, i) => `<option value="${i}">${r} immune</option>`).join('')}<option value="none">No immunities</option></select></div>
+    <div class="scroll"><table class="stackable res" id="t"></table></div>`, title);
+  $('#diff').value = store.get('diff', 2);
+  rows.sort((a, b) => a.name.localeCompare(b.name));
+  const draw = () => {
+    const f = $('#f').value.toLowerCase(), d = +$('#diff').value, im = $('#imm').value;
+    const out = rows.filter(r => `${r.name} ${r.sub} ${(r.aka || []).join(' ')}`.toLowerCase().includes(f) && (im === '' || (im === 'none' ? r.res[d].every(v => v < 100) : r.res[d][im] >= 100)));
+    $('#t').innerHTML = `<thead><tr><th>Name</th><th>Type</th>${RES.map(r => `<th class="n">${r}</th>`).join('')}</tr></thead><tbody>${out.map(r =>
+      `<tr><td>${name(r)}</td><td data-l="Type">${esc(r.kind === 'boss' ? r.sub : r.type)}</td>${r.res[d].map((v, i) => `<td class="n${v >= 100 ? ' immune' : ''}" data-l="${RES[i]}">${v}%</td>`).join('')}</tr>`).join('')}</tbody>`;
+    total(out.length, rows.length, 'monsters');
+  };
+  main.querySelectorAll('.tools input, .tools select').forEach(el => el.oninput = () => { if (el.id === 'diff') store.set('diff', +el.value); draw(); });
+  draw();
+}
+function areaPage(id, head, rows, title) {
+  show(`${head}<div class="tools"><input id="f" type="search" placeholder="Filter this list" aria-label="Filter this list"><select id="sort" aria-label="Sort"><option value="">In game order</option><option value="2">Highest level in Hell</option><option value="name">By name</option></select></div>
+    <div class="scroll"><table class="stackable"><thead><tr><th>Area</th><th class="n">Act</th><th class="n">Normal</th><th class="n">Nightmare</th><th class="n">Hell</th><th>Waypoint</th></tr></thead><tbody id="b"></tbody></table></div>`, title);
+  const draw = () => {
+    const f = $('#f').value.toLowerCase(), by = $('#sort').value;
+    const out = rows.filter(r => `${r.name} ${(r.aka || []).join(' ')}`.toLowerCase().includes(f)).sort((a, b) => by === 'name' ? a.name.localeCompare(b.name) : (by ? b.alvl[2] - a.alvl[2] : 0) || a.num - b.num);
+    $('#b').innerHTML = out.map(r => `<tr><td>${name(r)}</td><td class="n" data-l="Act">${r.sub.match(/\d/)[0]}</td>${r.alvl.map((v, i) => `<td class="n${v === 85 && i === 2 ? ' top' : ''}" data-l="${DIFFS[i]}">${v || ''}</td>`).join('')}<td data-l="Waypoint">${r.wp ? 'Yes' : ''}</td></tr>`).join('');
+    total(out.length, rows.length, 'areas');
+  };
+  main.querySelectorAll('.tools input, .tools select').forEach(el => el.oninput = draw);
+  draw();
+}
+const grid = t => `<table class="res"><thead><tr>${t.cols.map((c, i) => `<th${i ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r =>
+  `<tr>${r.map((c, i) => i ? `<td class="n${RES.includes(r[0]) && parseInt(c) >= 100 ? ' immune' : ''}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+const STEPS = [1, 5, 10, 15, 20, 30, 40];
+const skillTable = ls => grid({ cols: ['Level', ...STEPS], rows: ls.map(([a, b, v]) => [(a.replace(/[:\s+]+$/, '') + (a && b.trim() ? (/^[%)]/.test(b) ? ' ' : ', ') : '') + b.trim()).replace(/^./, c => c.toUpperCase()) || 'Bonus', ...STEPS.map(l => v[l - 1])]) });
+function skillSlider(ls) {
+  const s = $('#slvl'); if (!s) return;
+  const draw = () => { const l = +s.value; $('#slab').textContent = `Level ${l}`; $('#slines').innerHTML = ls.map(([a, b, v]) => `<div class="stat">${esc(a + v[l - 1] + b)}</div>`).join(''); };
+  s.value = store.get('slvl', 20);
+  s.oninput = () => { draw(); store.set('slvl', +s.value); };
+  draw();
+}
+
 async function entry(id, my) {
   let e;
   try { e = await api(`${mode}/entry/${encodeURIComponent(id)}`); }
@@ -240,20 +300,27 @@ async function entry(id, my) {
   const home = e.cats[0], recipe = e.kind === 'cube' || e.kind === 'craft';
   reveal(home);
   const ref = i => e.refs[i], lines = e.sections.filter(s => s.lines), links = e.sections.filter(s => s.links);
-  const first = lines[0]?.title;
+  const first = lines[0]?.title, tables = e.sections.filter(s => s.table), small = tables.length === 1 && tables[0].table.cols.length <= 4;
+  const rest = e.sections.filter(s => s.links || (s.table && !small));
   const diff = Object.entries(e.modes).filter(([, v]) => v === 'differs').map(([m]) => m), same = Object.keys(e.modes).filter(m => e.modes[m] === 'same');
   const ings = recipe ? `<h3>Put in the cube</h3><ul class="ings">${e.ings.map(i => `<li><b>${i.qty}</b>${i.id ? name(ref(i.id), 'lk') : esc(i.text)}</li>`).join('')}</ul>${e.out ? `<h3>You get</h3>${name(ref(e.out))}` : ''}` : '';
   show(`${crumbs(home, true)}<div class="entry"><article class="tip"><div class="pic">${pic(e, 68)}</div><h1 class="q-${e.kind}">${esc(e.name)}</h1>
     ${recipe ? '' : `<div class="base">${e.base ? `<a class="lk" href="${href(e.base)}">${esc(e.sub)}</a>` : esc(e.sub || '')}</div>`}${e.runes ? `<div class="runes">${runeChips(e.runes)}</div>` : ''}
     ${e.facts?.length ? `<div class="facts">${e.facts.map(([k, v]) => `<div><span>${esc(k)}:</span> ${esc(v)}</div>`).join('')}</div>` : ''}${ings}
+    ${e.desc ? `<p class="desc">${esc(e.desc.replace(/^./, c => c.toUpperCase()))}.</p>` : ''}
+    ${e.levels?.length ? `<label class="slider"><span id="slab"></span><input type="range" id="slvl" min="1" max="40" aria-label="Skill level"></label><div id="slines"></div>` : ''}
+    ${small ? grid(tables[0].table) : ''}
     ${lines.map(s => `${s.title === first && s.title === 'Stats' ? '' : `<h3>${esc(s.title)}</h3>`}${s.lines.map(l => `<div class="stat${s.dim ? ' dim' : s.set ? ' set' : ''}">${esc(l)}</div>`).join('')}`).join('')}
     ${e.tags?.length ? `<div class="tags">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</article>
     <div class="side">${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
     ${diff.length ? `<p class="note">Different in ${diff.map(m => `<button type="button" data-go="${m}">${LONG[m]}</button>`).join(' and ')}.</p>` : ''}
     ${e.base ? `<h2>Base Item</h2><div class="links">${link(ref(e.base))}</div>` : ''}
-    ${links.map(s => { const wide = s.title === 'Cube Recipes'; const items = s.links.map(l => link(ref(l))); const cut = items.length > 12 && s.fold ? 12 : items.length;
+    ${e.levels?.length ? `<h2>By Level</h2><div class="scroll">${skillTable(e.levels)}</div><p class="sub">With no points in other skills, so synergies and masteries aren't counted. The hard cap is 20 points; anything above comes from gear.</p>` : ''}
+    ${rest.map(s => { if (s.table) return `<h2>${esc(s.title)}</h2><div class="scroll">${grid(s.table)}</div>`;
+      const wide = s.title === 'Cube Recipes'; const items = s.links.map(l => link(ref(l))); const cut = items.length > 12 && s.fold ? 12 : items.length;
       return `<h2>${esc(s.title)}${s.links.length > 3 ? ` <span class="count">${s.links.length}</span>` : ''}</h2><div class="links${wide ? ' wide' : ''}">${items.slice(0, cut).join('')}${cut < items.length ? `<div hidden class="rest" data-rest>${items.slice(cut).join('')}</div>` : ''}</div>${cut < items.length ? `<p><button class="btn" type="button" data-all>Show all ${items.length}</button></p>` : ''}`; }).join('')}
     ${e.aka?.length ? `<h2>Also called</h2><p class="sub">${e.aka.map(esc).join(', ')}</p>` : ''}</div></div>`, e.name);
+  if (e.levels?.length) skillSlider(e.levels);
 }
 main.addEventListener('click', ev => {
   const go = ev.target.closest('[data-go]'), all = ev.target.closest('[data-all]');

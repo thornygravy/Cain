@@ -13,13 +13,13 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
 if DEFAULT_MODE not in MODES: DEFAULT_MODE = "lod"
 
-BRIEF = ("id", "kind", "name", "sub", "slot", "level", "runes", "sock", "num", "tags", "type", "tier", "cats", "ings", "out", "aka")
+BRIEF = ("id", "kind", "name", "sub", "slot", "level", "runes", "sock", "num", "tags", "type", "tier", "cats", "ings", "out", "aka", "res", "alvl", "wp", "tab", "need")
 
 
 class Wiki:
@@ -71,6 +71,7 @@ def brief(e):
     b = {k: e[k] for k in BRIEF if e.get(k)}
     lines = [l for s in e.get("sections", []) if not s.get("dim") for l in s.get("lines", [])]
     b["lines"] = lines if e["kind"] in ("runeword", "rune", "gem") else lines[:4]
+    if e["kind"] == "skill": b["lines"] = [e["desc"]]
     if e["kind"] in ("rune", "gem"): b["sections"] = [s for s in e["sections"] if s.get("lines")]
     if e["kind"] == "base": b["facts"] = e.get("facts", [])
     if len(IMAGES): b["img"] = IMAGES.find(e) is not None
@@ -79,7 +80,7 @@ def brief(e):
 
 def shown(e):
     """What a reader would notice changing between game modes."""
-    return e["name"], e.get("sub"), e.get("facts"), e.get("tags"), [s["lines"] for s in e.get("sections", []) if s.get("lines")]
+    return e["name"], e.get("sub"), e.get("facts"), e.get("tags"), [s.get("lines") or s.get("table") for s in e.get("sections", []) if s.get("lines") or s.get("table")], e.get("levels")
 
 
 @app.get("/healthz")
@@ -113,7 +114,7 @@ def entry(mode: str, id: str):
         raise HTTPException(404, {"message": "Not in this game mode", "modes": there})
     links = {l for s in e.get("sections", []) for l in s.get("links", [])} | set(e.get("runes", [])) | {i["id"] for i in e.get("ings", []) if i.get("id")} | {x for x in (e.get("base"), e.get("out"), e.get("set")) if x}
     same = lambda m: shown(WIKI[m].by_id[id]) == shown(e)
-    return {**e, "img": IMAGES.find(e) is not None, "refs": {l: brief(w.by_id[l]) for l in links if l in w.by_id},
+    return {**{k: v for k, v in e.items() if k != "find"}, "img": IMAGES.find(e) is not None, "refs": {l: brief(w.by_id[l]) for l in links if l in w.by_id},
             "modes": {m: ("same" if same(m) else "differs") for m in MODES if m != mode and id in WIKI[m].by_id}}
 
 

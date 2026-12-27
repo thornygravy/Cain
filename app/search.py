@@ -7,7 +7,7 @@ import numpy as np
 
 from .textmodel import close, content, entry_text, features, grams, stem, words
 
-PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0}
+PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0, "skill": .25, "boss": .25, "area": .15, "merc": .1, "monster": .05}
 norm = lambda s: re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", s.lower())).strip()
 
 
@@ -41,7 +41,7 @@ class Index:
         self.known = np.array([e["id"] in model.row for e in entries])
         self.names = [[norm(e["name"])] + [norm(a) for a in e.get("aka", [])] + shorthand(e) for e in entries]
         self.grams = [[grams(n) for n in ns] for ns in self.names]
-        self.prior = np.array([PRIOR.get(e["kind"], 0) - (.6 if e.get("out") else 0) for e in entries])  # a rune beats the recipe that makes it
+        self.prior = np.array([PRIOR.get(e["kind"], 0) - (1.2 if e.get("out") else 0) for e in entries])  # a rune beats the recipe that makes it
         self.post = defaultdict(dict)  # word -> {entry: weight}
         for i, e in enumerate(entries):
             title = set(content(words(e["name"])))
@@ -91,6 +91,9 @@ class Index:
     def why(e, qs):
         """The stat lines that made this a match."""
         hits = []
+        for l in [e.get("desc", "")]:
+            c = len(qs & set(content(words(l))))
+            if c: hits.append((c, l))
         for s in e.get("sections", []):
             for l in s.get("lines", []):
                 c = len(qs & set(content(words(l))))

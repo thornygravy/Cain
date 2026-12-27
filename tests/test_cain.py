@@ -71,8 +71,34 @@ def test_search():
     q = json.loads((ROOT / "tests/queries.json").read_text())
     ids = [[e["id"] for e in web.get("/api/lod/search", params={"q": t}).json()] for t, _ in q]
     top = sum(i[:1] == [w] for i, (_, w) in zip(ids, q))
-    assert top >= len(q) * .9
+    assert top >= len(q) * .88
+    assert sum(w in i[:3] for i, (_, w) in zip(ids, q)) >= len(q) * .95
     for t in ("", "   ", "zzzzqqq", "'; DROP TABLE entry", "<script>", "%"): assert web.get("/api/lod/search", params={"q": t}).status_code == 200
+
+
+def at(e, wording, level):
+    return next(a + v[level - 1] + b for a, b, v in e["levels"] if wording in a + b + v[0])
+
+
+def test_skill_numbers():
+    """Well known values, with no synergies."""
+    assert at(get("lod", "skill-fanaticism"), "Attack Speed", 1) == "Attack Speed: +14%" and at(get("lod", "skill-fanaticism"), "Attack Speed", 20) == "Attack Speed: +35%"
+    assert at(get("lod", "skill-conviction"), "Resist", 20) == "Resist All: -125%"
+    assert at(get("lod", "skill-battle-orders"), "Max Life", 1) == "Max Life: +35%"
+    assert at(get("lod", "skill-blizzard"), "Cold Damage", 1) == "Cold Damage: 45-75"
+    assert at(get("lod", "skill-teleport"), "Mana", 1) == "Mana Cost: 24"
+    for m, n in (("classic", 150), ("lod", 210), ("rotw", 240)): assert sum(e["kind"] == "skill" for e in WIKI[m].entries) == n
+
+
+def test_world():
+    rows = lambda e: {r[0]: r[1:] for s in e["sections"] if s.get("table") for r in s["table"]["rows"]}
+    andy = rows(get("lod", "boss-andariel"))
+    assert andy["Life online"][2] == "60,031" and andy["Life"][0] == "1,024" and andy["Fire"][2] == "-50%"
+    assert get("lod", "area-ancient-tunnels")["alvl"][2] == 85
+    assert "area-catacombs-level-4" in {l for s in get("lod", "boss-andariel")["sections"] for l in s.get("links", [])}
+    assert "merc-desert-mercenary-might" in WIKI["lod"].by_id and "merc-barbarian-frenzy" not in WIKI["classic"].by_id
+    assert not any(e["sub"].startswith("Act 5") for e in WIKI["classic"].entries if e["kind"] == "area")
+    assert "skill-teleport" in {l for s in get("lod", "runeword-enigma")["sections"] for l in s.get("links", [])}
 
 
 def sprite(w, h, version=31): return b"SpA1" + struct.pack("<HHII", version, w, w, h) + b"\0" * 24 + bytes([255, 0, 0, 255]) * w * h

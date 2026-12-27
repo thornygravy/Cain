@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from stats import CLASSES, CODE, Stats, num, rng  # noqa: E402
+from world import World  # noqa: E402
 
 RAW = ROOT / "data/raw"
 load = lambda p: json.loads((RAW / p).read_text())
@@ -41,7 +42,7 @@ def slot_tree(prefix):
 
 
 TREE = [
-    ("classes", "Classes", [(f"classes/{c.lower()}", c, []) for c in CLASSES]),
+    ("classes", "Classes", [(f"classes/{c.lower()}", c, [(f"classes/{c.lower()}/skills", "Skills", []), (f"classes/{c.lower()}/gear", "Gear", [])]) for c in CLASSES]),
     ("items", "Items", [
         ("items/unique", "Uniques", slot_tree("items/unique")),
         ("items/set", "Sets", []),
@@ -52,6 +53,9 @@ TREE = [
     ("gems", "Gems", [(f"gems/{g.lower()}", g, []) for g in ("Amethyst", "Diamond", "Emerald", "Ruby", "Sapphire", "Topaz", "Skull")]),
     ("cube", "Horadric Cube", [(f"cube/{k}", n, []) for k, n in CUBE]),
     ("crafting", "Crafted Items", [(f"crafting/{k}", n, []) for k, n in CRAFTS]),
+    ("monsters", "Monsters", [("monsters/bosses", "Bosses", []), ("monsters/super", "Super Uniques", [])] + [(f"monsters/act{i}", f"Act {i}", []) for i in range(1, 6)]),
+    ("areas", "Areas", [("areas/85", "Level 85 Areas", [])] + [(f"areas/act{i}", f"Act {i}", []) for i in range(1, 6)]),
+    ("mercs", "Mercenaries", []),
 ]
 
 TYPE_NAMES = {"tors": "Body Armor", "weap": "Any Weapon", "mele": "Melee Weapon", "miss": "Ranged Weapon", "shld": "Any Shield", "shie": "Shield",
@@ -71,7 +75,9 @@ def strip_color(s):
     return re.sub(r"ÿc.", "", s).strip()
 
 
-class Mode:
+class Mode(World):
+    strings, clean = STR, staticmethod(strip_color)
+
     def __init__(self, mode):
         self.mode = mode
         folder = "rotw" if mode == "rotw" else "lod"
@@ -174,7 +180,7 @@ class Mode:
             cls = self.cls(it)
             tname = self.tname(it["type"])
             cats = [self.cat("items/base", slot)] if slot else ["items/misc"]
-            if cls: cats.append(f"classes/{cls.lower()}"); tags.append(f"{cls} Only")
+            if cls: cats.append(f"classes/{cls.lower()}/gear"); tags.append(f"{cls} Only")
             e = self.add(id, "base", name, cats=cats, slot=slot or "misc", type=tname, facts=facts, tags=tags, code=code, tier=tier,
                          level=it.get("levelreq", 0), sock=socks[-1] if socks else 0,
                          sub=" ".join(x for x in (tier, tname if tname != name else SINGULAR.get(slot, "")) if x))
@@ -252,7 +258,7 @@ class Mode:
                 name, sub_id = f"Rainbow Facet: {el} ({when})", ""
             slot, cls, bname = self.slot(it), self.cls(it), self.name(code)
             cats, tags = [self.cat("items/unique", slot)], []
-            if cls: cats.append(f"classes/{cls.lower()}"); tags.append(f"{cls} Only")
+            if cls: cats.append(f"classes/{cls.lower()}/gear"); tags.append(f"{cls} Only")
             tags += self.season(u)
             if u.get("carry1"): tags.append("Carry limit 1")
             facts = self.base_facts(it) + [["Required Level", u.get("lvl req", 0) or 1], ["Quality Level", u.get("lvl")]]
@@ -291,7 +297,7 @@ class Mode:
                 if bonus: sec.append(dict(title="Bonus with the Set", lines=bonus, set=True))
                 sec.append(dict(title="Part of", links=[sid]))
                 slot, icls = self.slot(it), self.cls(it)
-                e = self.add(iid, "setitem", nm, cats=["items/set"] + ([f"classes/{icls.lower()}"] if icls else []), slot=slot, type=self.tname(it["type"]), code=s["item"], key=slug(s["index"]),
+                e = self.add(iid, "setitem", nm, cats=["items/set"] + ([f"classes/{icls.lower()}/gear"] if icls else []), slot=slot, type=self.tname(it["type"]), code=s["item"], key=slug(s["index"]),
                              level=s.get("lvl req", 0), sub=self.name(s["item"]), base=self.base_id[s["item"]], set=sid, sections=sec, tags=([f"{icls} Only"] if icls else []) + self.season(s),
                              facts=self.base_facts(it) + [["Required Level", s.get("lvl req", 0) or 1], ["Quality Level", s.get("lvl")]])
                 self.season_note(e, s)
@@ -301,7 +307,7 @@ class Mode:
                     part += [f"{l} ({i} items)" for l in self.fmt.lines([(st.get(f"PCode{i}{x}"), st.get(f"PParam{i}{x}"), st.get(f"PMin{i}{x}"), st.get(f"PMax{i}{x}"))])]
             full = self.props(st, ("FCode{}", "FParam{}", "FMin{}", "FMax{}"), 8)
             sec = [dict(title="Items", links=ids)] + ([dict(title="Partial Bonus", lines=part, set=True)] if part else []) + ([dict(title="Full Set Bonus", lines=full, set=True)] if full else [])
-            self.add(sid, "set", name, cats=["items/set"] + ([f"classes/{cls.lower()}"] if cls else []), slot="set", type="Set", sub=f"{len(ids)} piece set" + (f" for the {cls}" if cls else ""),
+            self.add(sid, "set", name, cats=["items/set"] + ([f"classes/{cls.lower()}/gear"] if cls else []), slot="set", type="Set", sub=f"{len(ids)} piece set" + (f" for the {cls}" if cls else ""),
                      level=max(self.entries[i]["level"] for i in ids), facts=[["Pieces", len(ids)]] + ([["Class", cls]] if cls else []), sections=sec)
 
     # --- runewords ---
@@ -330,7 +336,7 @@ class Mode:
                 sec.append(dict(title="From the Runes" + (f": {' or '.join(where)}" if len(by) > 1 else ""), lines=lines, dim=True))
             cls = next((CLASS_OF_TYPE[t] for t in types if t in CLASS_OF_TYPE), None) or ({"ashd": "Paladin", "h2h": "Assassin", "grim": "Warlock", "pala": "Paladin", "orb": "Sorceress"}.get(types[0]) if len(types) == 1 else None)
             tn = list(dict.fromkeys(self.tname(t) for t in types))
-            self.add(f"runeword-{slug(name)}", "runeword", name, cats=[f"runewords/{s}" for s in ("weapon", "body", "helm", "shield") if s in slots] + ([f"classes/{cls.lower()}"] if cls else []),
+            self.add(f"runeword-{slug(name)}", "runeword", name, cats=[f"runewords/{s}" for s in ("weapon", "body", "helm", "shield") if s in slots] + ([f"classes/{cls.lower()}/gear"] if cls else []),
                      slot="runeword", type=" / ".join(tn), sub=f"{len(codes)} socket {' / '.join(tn)}", level=level, sock=len(codes), runes=[self.rune_id[c] for c in codes],
                      facts=[["Goes In", " / ".join(tn) + (f" (not {', '.join(self.tname(t) for t in excl)})" if excl else "")], ["Sockets", f"exactly {len(codes)}"], ["Required Level", level]],
                      tags=self.season(r) + (["Reign of the Warlock"] if rotw_only else []), sections=sec, fits=[self.base_id[c] for c in fits])
@@ -395,19 +401,27 @@ class Mode:
 
     # --- links back ---
     def crosslinks(self):
+        names = {n.lower(): i for n, i in self.skill_id.items()}
+        for e in list(self.entries.values()):
+            if e["kind"] not in ("unique", "setitem", "set", "runeword"): continue
+            text = " | ".join(l for s in e["sections"] for l in s.get("lines", []))
+            told = re.findall(r"(?:to cast (?:level \d+|a) |Level [\d-]+ |\+[\d-]+ to )(.+?)(?: on | when | Aura | \(|$| \|)", text)
+            uses = list(dict.fromkeys(names[t.lower()] for t in told if t.lower() in names))
+            if uses: e["sections"].append(dict(title="Skills", links=uses))
+            for u in uses: self.entries[u].setdefault("gives", []).append(e["id"])
         for e in list(self.entries.values()):
             if e["kind"] in ("unique", "setitem"): self.entries[e["base"]].setdefault("special", []).append(e["id"])
             if e["kind"] == "runeword":
                 for r in dict.fromkeys(e["runes"]): self.entries[r].setdefault("words", []).append(e["id"])
                 for b in e["fits"]: self.entries[b].setdefault("words", []).append(e["id"])
         for e in self.entries.values():
-            for key, title in (("special", "Unique & Set Versions"), ("words", "Runewords"), ("fits", "Bases That Work"), ("recipes", "Cube Recipes")):
+            for key, title in (("opens", "Leads To"), ("feeds", "Boosts"), ("gives", "Items With This Skill"), ("special", "Unique & Set Versions"), ("words", "Runewords"), ("fits", "Bases That Work"), ("recipes", "Cube Recipes")):
                 if e.get(key):
                     title = "Runewords You Can Make in It" if key == "words" and e["kind"] == "base" else title
-                    e["sections"].append(dict(title=title, links=e.pop(key), fold=key in ("fits", "words")))
+                    e["sections"].append(dict(title=title, links=e.pop(key), fold=key in ("fits", "words", "gives")))
 
     def run(self):
-        for step in (self.bases, self.runes, self.gems, self.uniques, self.sets, self.runewords, self.cube, self.crosslinks): step()
+        for step in (self.bases, self.runes, self.gems, self.uniques, self.sets, self.runewords, self.cube, self.skills, self.areas, self.monsters, self.area_links, self.mercs, self.crosslinks): step()
         if self.fmt.unknown: print(self.mode, "stats with no text:", sorted(self.fmt.unknown))
         for e in self.entries.values():
             for s in e["sections"]:

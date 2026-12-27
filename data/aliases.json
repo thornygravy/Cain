@@ -19,7 +19,8 @@
  "unique-arachnid-mesh": [
   "arach",
   "arachs",
-  "spider belt"
+  "spider belt",
+  "arachnid"
  ],
  "unique-hellfire-torch": [
   "torch",
@@ -617,5 +618,217 @@
   "reroll magic item",
   "reroll grand charm",
   "reroll charm"
+ ],
+ "skill-frozen-orb": [
+  "orb",
+  "forb",
+  "frorb"
+ ],
+ "skill-blessed-hammer": [
+  "hammer",
+  "hammers",
+  "hammerdin",
+  "hdin"
+ ],
+ "skill-fist-of-the-heavens": [
+  "foh"
+ ],
+ "skill-battle-orders": [
+  "bo"
+ ],
+ "skill-battle-command": [
+  "bc"
+ ],
+ "skill-whirlwind": [
+  "ww"
+ ],
+ "skill-corpse-explosion": [
+  "ce"
+ ],
+ "skill-lower-resist": [
+  "lr"
+ ],
+ "skill-amplify-damage": [
+  "amp"
+ ],
+ "skill-fanaticism": [
+  "fana"
+ ],
+ "skill-conviction": [
+  "conv",
+  "convic"
+ ],
+ "skill-teleport": [
+  "tele"
+ ],
+ "skill-lightning-fury": [
+  "lf",
+  "javazon"
+ ],
+ "skill-charged-strike": [
+  "cs zon"
+ ],
+ "skill-lightning-sentry": [
+  "trapsin",
+  "ls trap"
+ ],
+ "skill-poison-nova": [
+  "pnova"
+ ],
+ "skill-bone-spear": [
+  "bonemancer"
+ ],
+ "skill-burst-of-speed": [
+  "bos"
+ ],
+ "skill-static-field": [
+  "static"
+ ],
+ "skill-energy-shield": [
+  "eshield"
+ ],
+ "skill-multiple-shot": [
+  "multishot",
+  "multi shot"
+ ],
+ "skill-dragon-talon": [
+  "kicksin",
+  "dtalon"
+ ],
+ "skill-cloak-of-shadows": [
+  "cos"
+ ],
+ "skill-raise-skeleton": [
+  "skellies",
+  "summon skeletons"
+ ],
+ "skill-find-item": [
+  "hork"
+ ],
+ "skill-holy-freeze": [
+  "hf"
+ ],
+ "boss-andariel": [
+  "andy",
+  "andariel boss"
+ ],
+ "boss-mephisto": [
+  "meph"
+ ],
+ "boss-baal": [
+  "baal run"
+ ],
+ "boss-pindleskin": [
+  "pindle"
+ ],
+ "boss-nihlathak": [
+  "nith",
+  "nihl",
+  "nihla"
+ ],
+ "boss-diablo-clone": [
+  "dclone",
+  "uber diablo world event",
+  "dc"
+ ],
+ "boss-eldritch-the-rectifier": [
+  "eld",
+  "eldritch"
+ ],
+ "boss-shenk-the-overseer": [
+  "shenk"
+ ],
+ "boss-the-countess": [
+  "countess",
+  "rune boss"
+ ],
+ "boss-the-summoner": [
+  "summoner"
+ ],
+ "boss-the-cow-king": [
+  "cow king"
+ ],
+ "boss-thresh-socket": [
+  "thresh"
+ ],
+ "area-the-chaos-sanctuary": [
+  "cs",
+  "chaos",
+  "chaos sanc"
+ ],
+ "area-worldstone-keep-level-2": [
+  "wsk",
+  "wsk2",
+  "worldstone keep"
+ ],
+ "area-travincal": [
+  "trav"
+ ],
+ "area-ancient-tunnels": [
+  "at",
+  "tunnels"
+ ],
+ "area-pit-level-1": [
+  "pit",
+  "the pit"
+ ],
+ "area-the-secret-cow-level": [
+  "cows",
+  "moo moo farm"
+ ],
+ "area-arcane-sanctuary": [
+  "arc",
+  "arcane"
+ ],
+ "area-throne-of-destruction": [
+  "throne",
+  "tod"
+ ],
+ "area-durance-of-hate-level-3": [
+  "durance 3"
+ ],
+ "area-tower-cellar-level-5": [
+  "countess tower"
+ ],
+ "area-uber-tristram": [
+  "uber trist"
+ ],
+ "area-stony-tomb-level-1": [
+  "stony tomb"
+ ],
+ "merc-desert-mercenary-might": [
+  "might merc",
+  "a2 merc might",
+  "act 2 merc might"
+ ],
+ "merc-desert-mercenary-holy-freeze": [
+  "holy freeze merc",
+  "hf merc",
+  "act 2 merc"
+ ],
+ "merc-desert-mercenary-prayer": [
+  "prayer merc"
+ ],
+ "merc-desert-mercenary-defiance": [
+  "defiance merc"
+ ],
+ "merc-rogue-scout-cold": [
+  "act 1 merc",
+  "rogue merc"
+ ],
+ "merc-iron-wolf-cold": [
+  "act 3 merc",
+  "sorc merc"
+ ],
+ "merc-barbarian-frenzy": [
+  "act 5 merc",
+  "frenzy merc",
+  "barb merc"
+ ],
+ "merc-desert-mercenary-thorns": [
+  "thorns merc"
+ ],
+ "merc-desert-mercenary-blessed-aim": [
+  "blessed aim merc"
  ]
 }

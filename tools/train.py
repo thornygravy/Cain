@@ -49,7 +49,7 @@ def query(e):
     return " ".join(out)
 
 
-def main(db, out, steps=9000, batch=256, lr=.01):
+def main(db, out, steps=12000, batch=256, lr=.01):
     ents = {}
     for mode in ("lod", "rotw", "classic"):
         for (d,) in sqlite3.connect(db).execute("SELECT data FROM entry WHERE mode=?", (mode,)):
@@ -58,9 +58,10 @@ def main(db, out, steps=9000, batch=256, lr=.01):
     ids = sorted(ents)
     es = [ents[i] for i in ids]
     for e in es:
-        e["_lines"] = [l for s in e.get("sections", []) for l in s.get("lines", [])] or [e.get("sub") or e["name"]]
+        e["_lines"] = [l for s in e.get("sections", []) for l in s.get("lines", [])] + e.get("find", []) or [e.get("sub") or e["name"]]
+        if e["kind"] in ("monster", "boss", "area"): e["_lines"] = e.get("tags", []) + [e.get("sub") or e["name"]]
         e["_slot"] = {"runewords/body": "armor", "runewords/helm": "helm", "runewords/shield": "shield"}.get(e.get("cats", [""])[0], "weapon")
-    weight = [{"unique": 3, "runeword": 6, "setitem": 2, "set": 2, "rune": 2}.get(e["kind"], 1) for e in es]
+    weight = [{"unique": 3, "runeword": 6, "setitem": 2, "set": 2, "rune": 2, "skill": 4, "boss": 3, "area": 2, "merc": 3}.get(e["kind"], 1) for e in es]
     rng = np.random.default_rng(7)
     E, D = rng.normal(0, .1, (BUCKETS, DIM)).astype("f4"), rng.normal(0, .1, (len(es), DIM)).astype("f4")
     ms = [np.zeros_like(x) for x in (E, D, E, D)]

@@ -16,6 +16,9 @@
 - **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" with bring up Enigma for example.
 - **Runeword Awareness:** pick your runes to see only the runewords you can make.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
+- **Skill Trees:** every class laid out like in game, with a slider to see what each skill does from level 1 to 40, plus its synergies.
+- **Know Your Enemy:** life, resistances and immunities for every monster and boss, in all three difficulties. Pick an immunity to see who has it.
+- **Areas and Mercenaries:** level 85 areas, terror zones, who lives where, and how each mercenary grows.
 <br>
 
 <p align="center"><picture>
@@ -26,6 +29,16 @@
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/runes-dark.png">
   <img src="docs/screenshots/runes-light.png" alt="Eight runes picked, and the ten runewords they can make" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/skills-dark.png">
+  <img src="docs/screenshots/skills-light.png" alt="The three Paladin skill trees" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/monsters-dark.png">
+  <img src="docs/screenshots/monsters-light.png" alt="Cold immune monsters in Hell, with all their resistances" width="900">
 </picture></p>
 
 <p align="center"><picture>
@@ -79,7 +92,7 @@ You can also add your own pictures named after a page's address, like `unique-ha
 
 ## How the search works
 
-Plain matching handles names, nicknames and stat words. A small neural model (0.9 MB, NumPy only) handles typos and loose descriptions. It was trained on the wiki's own text, so nothing is downloaded and nothing leaves your machine. `tests/queries.json` holds the searches it's checked against. Nicknames live in `data/aliases.json`, so adding one is a one line change.
+Plain matching handles names, nicknames and stat words. A small neural model (1 MB, NumPy only) handles typos and loose descriptions. It was trained on the wiki's own text, so nothing is downloaded and nothing leaves your machine. `tests/queries.json` holds the searches it's checked against. Nicknames live in `data/aliases.json`, so adding one is a one line change.
 
 ## Build it yourself
 
@@ -97,7 +110,7 @@ python -m pytest tests
 
 ## Coming Soon
 
-Skill trees for every class, monsters, areas and mercenaries, an attack speed calculator with breakpoints, and an optional Diablo Clone tracker (the only part that will need the internet).
+An attack speed calculator with breakpoints, build guides, and an optional Diablo Clone tracker (the only part that will need the internet).
 
 ## License
 
