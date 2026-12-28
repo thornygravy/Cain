@@ -114,8 +114,7 @@ function home() {
   const seen = store.get('seen', []);
   const cards = tree.flatMap(t => t.id === 'items' ? t.children : [t]);
   const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes', monsters: 'monster', areas: 'area', mercs: 'merc', tools: 'tool' };
-  const tries = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'blizzard', 'pindle', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'miasma bolt', 'pindle'] }[mode];
-  show(`<div class="head"><h1>${LONG[mode]}</h1><div class="sub tries"><span>Try</span>${tries.map(t => `<a class="btn" href="#/s/${encodeURIComponent(t)}">${t}</a>`).join('')}</div></div>
+  show(`<div class="head"><h1>${LONG[mode]}</h1></div>
     <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span>${c.id === 'tools' ? '' : `<span class="count">${c.count}</span>`}</a>`).join('')}</div>
     ${seen.length ? `<h2>Recently viewed</h2><div class="links">${seen.map(link).join('')}</div>` : ''}`);
 }

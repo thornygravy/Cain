@@ -182,7 +182,6 @@ td .row-name { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .rest { display: contents; }
-.tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 @media (max-width: 860px), (pointer: coarse) { .search kbd { display: none; } }
 @media (max-width: 345px) { .brand-word { display: none; } }
 
