@@ -13,7 +13,7 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()

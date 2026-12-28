@@ -121,6 +121,6 @@ Build guides, and an optional Diablo Clone tracker (the only part that will need
 
 ## License
 
-Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT). Animation lengths and breakpoints were checked against [Warren1001's calculator](https://github.com/Warren1001/IAS_Calculator), [d2r.org](https://d2r.org/tools/breakpoints) and [d2r-ias-calculator](https://d2r-ias-calculator.pages.dev/calculations). The title fonts are [Cinzel and Cinzel Decorative](app/static/fonts/OFL.txt) (SIL Open Font License).
+Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT). Animation lengths and breakpoints were checked against [Warren1001's calculator](https://github.com/Warren1001/IAS_Calculator), [d2r.org](https://d2r.org/tools/breakpoints) and [d2r-ias-calculator](https://d2r-ias-calculator.pages.dev/calculations).
 
 Diablo II: Resurrected and Reign of the Warlock are trademarks of Blizzard Entertainment. Cain is a non-commercial fan project and isn't affiliated with Blizzard.
