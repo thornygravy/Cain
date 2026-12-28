@@ -7,7 +7,7 @@ import numpy as np
 
 from .textmodel import close, content, entry_text, features, grams, stem, words
 
-PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0, "skill": .25, "boss": .25, "area": .15, "merc": .1, "monster": .05}
+PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0, "skill": .25, "boss": .25, "area": .15, "merc": .1, "monster": .05, "tool": .2}
 norm = lambda s: re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", s.lower())).strip()
 
 

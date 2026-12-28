@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -102,6 +103,53 @@ def test_world():
 
 
 def sprite(w, h, version=31): return b"SpA1" + struct.pack("<HHII", version, w, w, h) + b"\0" * 24 + bytes([255, 0, 0, 255]) * w * h
+
+
+# "IAS:frames" steps as published by the community calculators
+SPEEDS = [
+    (dict(who="Desert Mercenary", skill="normal", weapon=dict(wsm=0, grip="2ht")), "0:15 9:14 18:13 30:12 48:11 75:10 125:9"),
+    (dict(who="Barbarian", skill="normal", weapon=dict(wsm=0, grip="2hs", either=True)), "0:17 8:16 15:15 26:14 39:13 58:12 86:11 138:10"),
+    (dict(who="Barbarian", skill="normal", onehand=True, weapon=dict(wsm=0, grip="2hs", either=True)), "0:15 9:14 18:13 30:12 48:11 75:10 125:9"),
+    (dict(who="Warlock", skill="normal", weapon=dict(wsm=0, grip="1hs")), "0:15 9:14 18:13 30:12 48:11 75:10 125:9"),
+    (dict(who="Amazon", skill="normal", weapon=dict(wsm=0, grip="1hs")), "0:13 9:12 20:11 37:10 63:9 105:8 200:7"),
+    (dict(who="Amazon", skill="normal", weapon=None), "0:11 11:10 26:9 48:8 86:7 180:6"),
+    (dict(who="Paladin", skill="zeal", weapon=dict(wsm=-30, grip="1hs"), buffs=dict(fanaticism=20)), "0:5, last hit 9 3:5, last hit 8 11:4, last hit 8"),
+]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_attack_speed():
+    js = """const S = require(process.argv[1] + '/app/static/speed.js'), data = require(process.argv[1] + '/data/speed.json');
+    const say = c => S.steps({ data, buffs: {}, ...c }).map(s => s.ias + ':' + s.text).join(' ');
+    const knife = { wsm: -20, grip: '1ht' }, sword = { wsm: 0, grip: '1hs' }, frenzy = S.attack({ data, who: 'Barbarian', skill: 'frenzy', buffs: {}, weapon: knife, second: sword });
+    console.log(JSON.stringify([JSON.parse(process.argv[2]).map(say), frenzy.eias, frenzy.text]))"""
+    r = subprocess.run(["node", "-e", js, str(ROOT), json.dumps([c for c, _ in SPEEDS])], capture_output=True, text=True, check=True)
+    have, eias, frames = json.loads(r.stdout)
+    assert have == [want for _, want in SPEEDS]
+    assert (eias, frames) == (-20, "22")  # both weapons averaged
+
+
+def test_breakpoints_follow_the_formula():
+    """Most tables can be worked out from one animation length, so check the typed ones that way."""
+    def table(length, base, cap, sequence):
+        out, last = [], None
+        for v in range(700):
+            f = -(-256 * length // (256 * (base + min(cap, 120 * v // (120 + v))) // 100)) - (not sequence)
+            if f != last: out.append((v, f)); last = f
+        return out
+    speed = web.get("/api/speed").json()
+    find = lambda who, name: next([(v, top - i) for i, v in enumerate([0] + steps)] for n, top, steps in speed["breakpoints"][who] if n == name)
+    for who, n in dict(Amazon=20, Sorceress=14, Necromancer=16, Paladin=16, Barbarian=14, Assassin=17, Warlock=16).items():
+        assert find(who, "Faster Cast Rate") == table(n, 100, 75, False), who
+    for who, n in dict(Amazon=6, Sorceress=8, Necromancer=7, Paladin=5, Barbarian=5, Druid=7, Assassin=5, Warlock=7).items():
+        assert find(who, "Faster Hit Recovery") == table(n, 50, 999, False), who
+
+
+def test_calculator_weapons():
+    w = {x["id"]: x for x in web.get("/api/lod/weapons").json()}
+    assert len(w) == 300 and w["base-phase-blade"]["wsm"] == -30 and w["base-colossus-blade"]["either"] and w["base-javelin"]["thrown"]
+    assert w["base-matriarchal-bow"]["only"] == "Amazon"
+    assert "breakpoints-warlock" not in WIKI["lod"].by_id and "breakpoints-warlock" in WIKI["rotw"].by_id and "breakpoints-druid" not in WIKI["classic"].by_id
 
 
 def test_pictures(tmp_path):

@@ -39,6 +39,7 @@ const ICONS = {
   merc: 'M9 4h6v4a3 3 0 0 1-6 0zM5 20c0-5 3-7 7-7s7 2 7 7M19 3v17M17 6l2-3 2 3',
   items: 'M4 7h16v13H4zM4 11h16M9 7V4h6v3',
   classes: 'M12 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5 20c0-4 3-6 7-6s7 2 7 6',
+  tool: 'M12 5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 13l3.5-4M10 2h4M12 2v3',
   crafting: 'M5 13h12l2-4H9zM9 13l-2 6h8l-2-6M12 9V4',
 };
 const icon = (name, size = 24) => `<svg class="glyph" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.misc}"/></svg>`;

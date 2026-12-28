@@ -13,12 +13,14 @@
 ## Features
 
 - **Three modes:** Classic, Lord of Destruction and Reign of the Warlock, that you can toggle at the top. Tells you when another version differs.
-- **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" with bring up Enigma for example.
+- **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" will bring up Enigma for example.
 - **Runeword Awareness:** pick your runes to see only the runewords you can make.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
 - **Skill Trees:** every class laid out like in game, with a slider to see what each skill does from level 1 to 40, plus its synergies.
 - **Know Your Enemy:** life, resistances and immunities for every monster and boss, in all three difficulties. Pick an immunity to see who has it.
 - **Areas and Mercenaries:** level 85 areas, terror zones, who lives where, and how each mercenary grows.
+- **Attack Speed Calculator:** pick a class, weapon and skill, and see how many frames you swing at and how much IAS gets you the next one. Works for shapeshifters, dual wielding and mercenaries.
+- **Breakpoints:** type in your FCR, FHR and block rate to see where you stand and what the next step costs.
 <br>
 
 <p align="center"><picture>
@@ -39,6 +41,11 @@
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/monsters-dark.png">
   <img src="docs/screenshots/monsters-light.png" alt="Cold immune monsters in Hell, with all their resistances" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/speed-dark.png">
+  <img src="docs/screenshots/speed-light.png" alt="Attack speed for a Paladin using Zeal with a Phase Blade" width="900">
 </picture></p>
 
 <p align="center"><picture>
@@ -110,10 +117,10 @@ python -m pytest tests
 
 ## Coming Soon
 
-An attack speed calculator with breakpoints, build guides, and an optional Diablo Clone tracker (the only part that will need the internet).
+Build guides, and an optional Diablo Clone tracker (the only part that will need the internet).
 
 ## License
 
-Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT). The title fonts are [Cinzel and Cinzel Decorative](app/static/fonts/OFL.txt) (SIL Open Font License).
+Cain is free software under the [GNU Affero General Public License v3.0](LICENSE). The game tables come from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT). Animation lengths and breakpoints were checked against [Warren1001's calculator](https://github.com/Warren1001/IAS_Calculator), [d2r.org](https://d2r.org/tools/breakpoints) and [d2r-ias-calculator](https://d2r-ias-calculator.pages.dev/calculations). The title fonts are [Cinzel and Cinzel Decorative](app/static/fonts/OFL.txt) (SIL Open Font License).
 
 Diablo II: Resurrected and Reign of the Warlock are trademarks of Blizzard Entertainment. Cain is a non-commercial fan project and isn't affiliated with Blizzard.

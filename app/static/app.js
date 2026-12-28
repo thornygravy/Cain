@@ -26,7 +26,7 @@ function drawTree(current = '') {
   const node = n => {
     const isOpen = open.has(n.id) || path.has(n.id), kids = n.children.length;
     return `<li><div class="tree-row${n.id === current ? ' is-current' : ''}">${kids ? `<button class="chev" type="button" data-toggle="${n.id}" aria-expanded="${isOpen}" aria-label="${esc(n.name)}">${CHEV}</button>` : '<span class="gap"></span>'}
-      <a class="tree-link" href="${cat(n.id)}"${n.id === current ? ' aria-current="page"' : ''}><span>${esc(n.name)}</span><span class="count">${n.count}</span></a></div>${kids && isOpen ? `<ul>${n.children.map(node).join('')}</ul>` : ''}</li>`;
+      <a class="tree-link" href="${cat(n.id)}"${n.id === current ? ' aria-current="page"' : ''}><span>${esc(n.name)}</span>${n.id.startsWith('tools') ? '' : `<span class="count">${n.count}</span>`}</a></div>${kids && isOpen ? `<ul>${n.children.map(node).join('')}</ul>` : ''}</li>`;
   };
   $('#tree').innerHTML = `<ul>${tree.map(node).join('')}</ul>`;
 }
@@ -113,15 +113,17 @@ function home() {
   plainTree();
   const seen = store.get('seen', []);
   const cards = tree.flatMap(t => t.id === 'items' ? t.children : [t]);
-  const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes', monsters: 'monster', areas: 'area', mercs: 'merc' };
+  const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes', monsters: 'monster', areas: 'area', mercs: 'merc', tools: 'tool' };
   const tries = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'blizzard', 'pindle', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'miasma bolt', 'pindle'] }[mode];
   show(`<div class="head"><h1>${LONG[mode]}</h1><div class="sub tries"><span>Try</span>${tries.map(t => `<a class="btn" href="#/s/${encodeURIComponent(t)}">${t}</a>`).join('')}</div></div>
-    <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span><span class="count">${c.count}</span></a>`).join('')}</div>
+    <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span>${c.id === 'tools' ? '' : `<span class="count">${c.count}</span>`}</a>`).join('')}</div>
     ${seen.length ? `<h2>Recently viewed</h2><div class="links">${seen.map(link).join('')}</div>` : ''}`);
 }
 const link = e => `<a href="${href(e.id)}"><b class="q-${e.kind}">${esc(e.name)}</b><small>${esc(e.kind === 'runeword' ? e.runes.map(runeName).join(' ') + ' in ' + e.type : e.sub)}</small></a>`;
 
 async function category(id, my) {
+  if (id === 'tools/speed') return speedPage(my);
+  if (id === 'tools/breakpoints') return stepsPage(my);
   const rows = await api(`${mode}/list/${id}`);
   if (my !== turn) return;
   reveal(id);
@@ -131,12 +133,18 @@ async function category(id, my) {
     areas: id === 'areas/85' ? title : `${title} Areas`, monsters: id.includes('act') ? `${title} Monsters` : title }[up] || (/^classes\/\w+\//.test(id) ? `${names[up]} ${title}` : title);
   const head = `${crumbs(id)}<div class="head"><h1>${esc(full)}</h1><div class="sub" id="n"></div></div>`;
   if (/^classes\/\w+(\/skills)?$/.test(id)) return treePage(id, head, rows, full);
+  if (id === 'tools') return folderPage(id, head, full);
   if (id.startsWith('monsters')) return monsterPage(head, rows, full);
   if (id.startsWith('areas')) return areaPage(id, head, rows, full);
   if (id === 'runes') return runesPage(head, rows);
   if (id.startsWith('gems')) return gemsPage(head, rows);
   if (id.startsWith('items/base')) return basePage(head, rows);
   listPage(id, head, rows);
+}
+function folderPage(id, head, title) {
+  const kids = tree.find(t => t.id === id).children;
+  show(`${head}<div class="folders">${kids.map(k => `<a class="folder" href="${cat(k.id)}">${icon('tool', 22)}<span>${esc(k.name)}</span></a>`).join('')}</div>`, title);
+  $('#n').textContent = 'Attack speed, cast rate, hit recovery and block rate';
 }
 const total = (n, all, what) => { $('#n').textContent = n === all ? `${n} ${what}` : `${n} of ${all} ${what}`; };
 
@@ -296,6 +304,7 @@ async function entry(id, my) {
     return;
   }
   if (my !== turn) return;
+  if (e.kind === 'tool') return e.id === 'tool-attack-speed' ? speedPage(my) : stepsPage(my, e.who);
   store.set('seen', [{ id: e.id, name: e.name, kind: e.kind, sub: e.sub, type: e.type, runes: e.runes }, ...store.get('seen', []).filter(s => s.id !== id)].slice(0, 8));
   const home = e.cats[0], recipe = e.kind === 'cube' || e.kind === 'craft';
   reveal(home);
@@ -315,6 +324,7 @@ async function entry(id, my) {
     <div class="side">${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
     ${diff.length ? `<p class="note">Different in ${diff.map(m => `<button type="button" data-go="${m}">${LONG[m]}</button>`).join(' and ')}.</p>` : ''}
     ${e.base ? `<h2>Base Item</h2><div class="links">${link(ref(e.base))}</div>` : ''}
+    ${e.hold ? `<p><a class="btn" href="#/speed/${e.id}">Attack speed with this weapon</a></p>` : ''}
     ${e.levels?.length ? `<h2>By Level</h2><div class="scroll">${skillTable(e.levels)}</div><p class="sub">With no points in other skills, so synergies and masteries aren't counted. The hard cap is 20 points; anything above comes from gear.</p>` : ''}
     ${rest.map(s => { if (s.table) return `<h2>${esc(s.title)}</h2><div class="scroll">${grid(s.table)}</div>`;
       const wide = s.title === 'Cube Recipes'; const items = s.links.map(l => link(ref(l))); const cut = items.length > 12 && s.fold ? 12 : items.length;
@@ -346,6 +356,7 @@ async function route() {
   try {
     if (kind === 'c') await category(text, my);
     else if (kind === 'e') await entry(text, my);
+    else if (kind === 'speed') await speedPage(my, text);
     else if (kind === 's' && text) await search(text, my);
     else home();
   } catch (e) {

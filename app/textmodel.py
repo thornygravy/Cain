@@ -71,4 +71,4 @@ def entry_text(e):
 
 
 KIND_WORDS = {"unique": "unique", "setitem": "set item", "set": "set", "runeword": "runeword", "rune": "rune", "gem": "gem", "cube": "cube recipe", "craft": "crafted recipe craft", "base": "base", "skill": "skill", "monster": "monster",
-              "boss": "boss monster", "area": "area zone map", "merc": "mercenary merc hireling"}
+              "boss": "boss monster", "area": "area zone map", "merc": "mercenary merc hireling", "tool": "calculator breakpoints"}

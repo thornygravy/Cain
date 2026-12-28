@@ -31,6 +31,7 @@ SLOT_NAMES = dict(SLOTS + WEAPONS + OTHER)
 SINGULAR = dict(helm="Helm", body="Body Armor", shield="Shield", glove="Gloves", belt="Belt", boot="Boots", sword="Sword", axe="Axe", mace="Mace",
                 dagger="Dagger", spear="Spear", polearm="Polearm", javelin="Javelin", throwing="Throwing Weapon", bow="Bow", crossbow="Crossbow", staff="Staff",
                 wand="Wand", scepter="Scepter", claw="Claw", orb="Orb", ring="Ring", amulet="Amulet", charm="Charm", jewel="Jewel", quiver="Quiver")
+SPEED = json.loads((ROOT / "data/speed.json").read_text())
 CUBE = [("quest", "Quests & Portals"), ("runes", "Rune Upgrades"), ("gems", "Gem Upgrades"), ("sockets", "Sockets"), ("upgrade", "Item Upgrades"),
         ("repair", "Repair & Recharge"), ("magic", "Magic & Rare Items"), ("sunder", "Sunder Charms"), ("potion", "Potions & Ammo")]
 CRAFTS = [("blood", "Blood"), ("caster", "Caster"), ("hitpower", "Hit Power"), ("safety", "Safety")]
@@ -56,6 +57,7 @@ TREE = [
     ("monsters", "Monsters", [("monsters/bosses", "Bosses", []), ("monsters/super", "Super Uniques", [])] + [(f"monsters/act{i}", f"Act {i}", []) for i in range(1, 6)]),
     ("areas", "Areas", [("areas/85", "Level 85 Areas", [])] + [(f"areas/act{i}", f"Act {i}", []) for i in range(1, 6)]),
     ("mercs", "Mercenaries", []),
+    ("tools", "Calculators", [("tools/speed", "Attack Speed", []), ("tools/breakpoints", "Breakpoints", [])]),
 ]
 
 TYPE_NAMES = {"tors": "Body Armor", "weap": "Any Weapon", "mele": "Melee Weapon", "miss": "Ranged Weapon", "shld": "Any Shield", "shie": "Shield",
@@ -159,6 +161,7 @@ class Mode(World):
                 if it.get("normcode") == code: tier = "Normal"
             weapon = it["table"] == "weapons"
             if tier: facts.append(["Tier", tier])
+            hold = dict(wsm=it.get("speed", 0), grip=it.get("2handedwclass") or it["wclass"], either=bool(it.get("1or2handed")), thrown=bool(it.get("maxmisdam"))) if weapon and it["type"] != "tpot" else {}
             if weapon:
                 if it.get("maxdam"): facts.append(["One-Hand Damage", f"{it['mindam']}-{it['maxdam']}"])
                 if it.get("2handmaxdam"): facts.append(["Two-Hand Damage", f"{it['2handmindam']}-{it['2handmaxdam']}"])
@@ -181,7 +184,7 @@ class Mode(World):
             tname = self.tname(it["type"])
             cats = [self.cat("items/base", slot)] if slot else ["items/misc"]
             if cls: cats.append(f"classes/{cls.lower()}/gear"); tags.append(f"{cls} Only")
-            e = self.add(id, "base", name, cats=cats, slot=slot or "misc", type=tname, facts=facts, tags=tags, code=code, tier=tier,
+            e = self.add(id, "base", name, cats=cats, slot=slot or "misc", type=tname, facts=facts, tags=tags, code=code, tier=tier, hold=hold or None,
                          level=it.get("levelreq", 0), sock=socks[-1] if socks else 0,
                          sub=" ".join(x for x in (tier, tname if tname != name else SINGULAR.get(slot, "")) if x))
             if socks and socks[0] != socks[-1]:
@@ -399,6 +402,18 @@ class Mode(World):
         if "potion" in r or r in ("arrows", "bolts"): return "potion"
         return "magic"
 
+    # --- calculators ---
+    def tools(self):
+        self.add("tool-attack-speed", "tool", "Attack Speed Calculator", cats=["tools/speed"], slot="tool", type="Calculator", sub="Frames per attack for any weapon, skill and buff", sections=[])
+        self.add("tool-breakpoints", "tool", "Breakpoints", cats=["tools/breakpoints"], slot="tool", type="Calculator", sub="Faster cast, hit recovery and block steps for every class", sections=[])
+        for who, tables in SPEED["breakpoints"].items():
+            if (self.classic and who in ("Assassin", "Druid", "Barbarian Mercenary")) or (who == "Warlock" and self.mode != "rotw"): continue
+            sec = [dict(title=n, lines=[f"{v}%: {f} frames" for v, f in zip([0] + s, range(top, 0, -1))]) for n, top, s in tables]
+            kinds = " and ".join(k for k in ("Cast", "Hit Recovery", "Block") if any(k in n for n, _, _ in tables)).replace(" and ", ", ", max(0, len(tables) > 2 and 1)).lower()
+            short = {"Sorceress": "sorc", "Necromancer": "necro", "Paladin": "pally", "Barbarian": "barb", "Amazon": "zon", "Assassin": "sin"}.get(who, who.lower())
+            aka = [f"{n} {k}" for n in dict.fromkeys((short, who.lower())) for k in ("fcr", "fhr", "fbr", "breakpoints") if k == "breakpoints" or any({"fcr": "Cast", "fhr": "Hit", "fbr": "Block"}[k] in n2 for n2, _, _ in tables)]
+            self.add(f"breakpoints-{slug(who)}", "tool", f"{who} Breakpoints", cats=["tools/breakpoints"], slot="tool", type="Breakpoints", sub=f"Faster {kinds} steps", sections=sec, who=who, aka=aka)
+
     # --- links back ---
     def crosslinks(self):
         names = {n.lower(): i for n, i in self.skill_id.items()}
@@ -421,7 +436,7 @@ class Mode(World):
                     e["sections"].append(dict(title=title, links=e.pop(key), fold=key in ("fits", "words", "gives")))
 
     def run(self):
-        for step in (self.bases, self.runes, self.gems, self.uniques, self.sets, self.runewords, self.cube, self.skills, self.areas, self.monsters, self.area_links, self.mercs, self.crosslinks): step()
+        for step in (self.bases, self.runes, self.gems, self.uniques, self.sets, self.runewords, self.cube, self.skills, self.areas, self.monsters, self.area_links, self.mercs, self.tools, self.crosslinks): step()
         if self.fmt.unknown: print(self.mode, "stats with no text:", sorted(self.fmt.unknown))
         for e in self.entries.values():
             for s in e["sections"]:
@@ -444,6 +459,7 @@ def main(out):
     lost = set(ALIASES) - ids
     if lost: raise SystemExit(f"aliases.json names entries that don't exist: {sorted(lost)}")
     db.execute("INSERT INTO meta VALUES('tree', ?)", (json.dumps(TREE),))
+    db.execute("INSERT INTO meta VALUES('speed', ?)", (json.dumps(SPEED),))
     db.commit(); db.execute("VACUUM"); db.close()
 
 

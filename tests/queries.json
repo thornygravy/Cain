@@ -115,5 +115,10 @@
 ["burst of speed", "skill-burst-of-speed"],
 ["pit level 1", "area-pit-level-1"],
 ["corpse explosion", "skill-corpse-explosion"],
-["enigma", "runeword-enigma"]
+["enigma", "runeword-enigma"],
+["ias calc", "tool-attack-speed"],
+["attack speed calculator", "tool-attack-speed"],
+["fcr breakpoints", "tool-breakpoints"],
+["sorc fcr", "breakpoints-sorceress"],
+["paladin fhr", "breakpoints-paladin"]
 ]

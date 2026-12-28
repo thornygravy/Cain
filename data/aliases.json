@@ -830,5 +830,26 @@
  ],
  "merc-desert-mercenary-blessed-aim": [
   "blessed aim merc"
+ ],
+ "tool-attack-speed": [
+  "ias calculator",
+  "ias calc",
+  "attack speed",
+  "ias breakpoints",
+  "ias",
+  "ias table",
+  "increased attack speed"
+ ],
+ "tool-breakpoints": [
+  "fcr breakpoints",
+  "fhr breakpoints",
+  "fbr breakpoints",
+  "breakpoint table",
+  "fcr table",
+  "fhr table",
+  "breakpoint calculator",
+  "faster cast rate breakpoints",
+  "faster hit recovery breakpoints",
+  "cast speed breakpoints"
  ]
 }

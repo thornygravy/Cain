@@ -1,0 +1,37 @@
+{
+ "about": "Animation lengths for the attack speed calculator, and cast / recovery / block breakpoints. The game keeps these in animdata.d2, which d2data doesn't include. Checked against d2r.org, d2r-ias-calculator.pages.dev and Warren1001's calculator.",
+ "classes": {
+  "Amazon":      {"throw": 16, "hth": [13], "1hs": [16], "1ht": [15], "2hs": [20], "2ht": [18], "stf": [20], "bow": [14], "xbw": [20], "act": {"hth": 8, "1hs": 10, "1ht": 9, "2hs": 12, "2ht": 11, "stf": 12, "bow": 6, "xbw": 9}},
+  "Sorceress":   {"throw": 20, "hth": [16], "1hs": [20], "1ht": [19], "2hs": [24], "2ht": [23], "stf": [18], "bow": [17], "xbw": [20], "act": {"hth": 9, "1hs": 12, "1ht": 11, "2hs": 14, "2ht": 13, "stf": 11, "bow": 9, "xbw": 11}},
+  "Necromancer": {"throw": 20, "hth": [15], "1hs": [19], "1ht": [19], "2hs": [23], "2ht": [24], "stf": [20], "bow": [18], "xbw": [20], "act": {"hth": 8, "1hs": 9, "1ht": 9, "2hs": 11, "2ht": 10, "stf": 11, "bow": 9, "xbw": 11}},
+  "Paladin":     {"throw": 16, "hth": [14], "1hs": [15], "1ht": [17], "2hs": [18, 19], "2ht": [20], "stf": [18], "bow": [16], "xbw": [20], "act": {"hth": 7, "1hs": 7, "1ht": 8, "2hs": 8, "2ht": 8, "stf": 9, "bow": 8, "xbw": 10}},
+  "Barbarian":   {"throw": 16, "hth": [12], "1hs": [16], "1ht": [16], "2hs": [18], "2ht": [19], "stf": [19], "bow": [15], "xbw": [20], "act": {"hth": 6, "1hs": 7, "1ht": 7, "2hs": 8, "2ht": 9, "stf": 9, "bow": 7, "xbw": 10}},
+  "Druid":       {"throw": 18, "hth": [16], "1hs": [19], "1ht": [19], "2hs": [21], "2ht": [23], "stf": [17], "bow": [16], "xbw": [20], "act": {"hth": 8, "1hs": 9, "1ht": 8, "2hs": 10, "2ht": 9, "stf": 9, "bow": 8, "xbw": 10}},
+  "Assassin":    {"throw": 16, "hth": [11, 12], "ht1": [11, 12], "1hs": [15], "1ht": [15], "2hs": [23], "2ht": [23], "stf": [19], "bow": [16], "xbw": [21], "act": {"hth": 6, "ht1": 6, "1hs": 7, "1ht": 7, "2hs": 11, "2ht": 10, "stf": 9, "bow": 7, "xbw": 10}},
+  "Warlock":     {"throw": 20, "hth": [16], "1hs": [16], "1ht": [16], "2hs": [19], "2ht": [21, 23], "stf": [17], "bow": [17], "xbw": [18], "act": {"hth": 9, "1hs": 9, "1ht": 8, "2hs": 11, "2ht": 11, "stf": 10, "bow": 11, "xbw": 10}},
+  "Rogue Scout":              {"merc": true, "bow": [15], "act": {}},
+  "Desert Mercenary":         {"merc": true, "1ht": [16], "2ht": [16], "stf": [16], "act": {}},
+  "Barbarian Mercenary":      {"merc": true, "1hs": [16], "2hs": [16], "act": {}}
+ },
+ "breakpoints": {
+  "Amazon": [["Faster Cast Rate", 19, [7, 14, 22, 32, 48, 68, 99, 152]], ["Faster Hit Recovery", 11, [6, 13, 20, 32, 52, 86, 174, 600]], ["Faster Block Rate", 5, [13, 32, 86, 600]],
+    ["Faster Block Rate, one-handed swinging weapon", 17, [4, 6, 11, 15, 23, 29, 40, 56, 80, 120, 200, 480]]],
+  "Sorceress": [["Faster Cast Rate", 13, [9, 20, 37, 63, 105, 200]], ["Faster Cast Rate, Lightning and Chain Lightning", 19, [7, 15, 23, 35, 52, 78, 117, 194]],
+    ["Faster Hit Recovery", 15, [5, 9, 14, 20, 30, 42, 60, 86, 142, 280]], ["Faster Block Rate", 9, [7, 15, 27, 48, 86, 200]]],
+  "Necromancer": [["Faster Cast Rate", 15, [9, 18, 30, 48, 75, 125]], ["Faster Cast Rate, Vampire form", 23, [6, 11, 18, 24, 35, 48, 65, 86, 120, 180]],
+    ["Faster Hit Recovery", 13, [5, 10, 16, 26, 39, 56, 86, 152, 377]], ["Faster Hit Recovery, Vampire form", 15, [2, 6, 10, 16, 24, 34, 48, 72, 117, 208]], ["Faster Block Rate", 11, [6, 13, 20, 32, 52, 86, 174, 600]]],
+  "Paladin": [["Faster Cast Rate", 15, [9, 18, 30, 48, 75, 125]], ["Faster Hit Recovery", 9, [7, 15, 27, 48, 86, 200]], ["Faster Hit Recovery, spear or staff", 13, [3, 7, 13, 20, 32, 48, 75, 129, 280]],
+    ["Faster Block Rate", 5, [13, 32, 86, 600]], ["Faster Block Rate, Holy Shield", 2, [86]]],
+  "Barbarian": [["Faster Cast Rate", 13, [9, 20, 37, 63, 105, 200]], ["Faster Hit Recovery", 9, [7, 15, 27, 48, 86, 200]], ["Faster Block Rate", 7, [9, 20, 42, 86, 280]]],
+  "Druid": [["Faster Cast Rate", 18, [4, 10, 19, 30, 46, 68, 99, 163]], ["Faster Cast Rate, Werewolf", 16, [6, 14, 26, 40, 60, 95, 157]], ["Faster Cast Rate, Werebear", 16, [7, 15, 26, 40, 63, 99, 163]],
+    ["Faster Hit Recovery", 13, [5, 10, 16, 26, 39, 56, 86, 152, 377]], ["Faster Hit Recovery, one-handed swinging weapon", 14, [3, 7, 13, 19, 29, 42, 63, 99, 174, 456]],
+    ["Faster Hit Recovery, Werewolf", 7, [9, 20, 42, 86, 280]], ["Faster Hit Recovery, Werebear", 13, [5, 10, 16, 24, 37, 54, 86, 152, 360]],
+    ["Faster Block Rate", 11, [6, 13, 20, 32, 52, 86, 174, 600]], ["Faster Block Rate, Werewolf", 9, [7, 15, 27, 48, 86, 200]], ["Faster Block Rate, Werebear", 12, [5, 10, 16, 27, 40, 65, 109, 223]]],
+  "Assassin": [["Faster Cast Rate", 16, [8, 16, 27, 42, 65, 102, 174]], ["Faster Hit Recovery", 9, [7, 15, 27, 48, 86, 200]], ["Faster Block Rate", 5, [13, 32, 86, 600]]],
+  "Warlock": [["Faster Cast Rate", 15, [9, 18, 30, 48, 75, 125]], ["Faster Hit Recovery", 13, [5, 10, 16, 26, 39, 56, 86, 152, 377]], ["Faster Block Rate", 11, [6, 13, 20, 32, 52, 86, 174, 600]]],
+  "Rogue Scout": [["Faster Hit Recovery", 11, [6, 13, 20, 32, 52, 86, 174, 600]]],
+  "Desert Mercenary": [["Faster Hit Recovery", 15, [5, 9, 14, 20, 30, 42, 60, 86, 142, 280]]],
+  "Iron Wolf": [["Faster Cast Rate", 17, [8, 15, 26, 39, 58, 86, 138]], ["Faster Hit Recovery", 17, [5, 8, 13, 18, 24, 32, 46, 63, 86, 133, 232, 600]]],
+  "Barbarian Mercenary": [["Faster Hit Recovery", 9, [7, 15, 27, 48, 86, 200]]]
+ }
+}

@@ -13,13 +13,13 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
 if DEFAULT_MODE not in MODES: DEFAULT_MODE = "lod"
 
-BRIEF = ("id", "kind", "name", "sub", "slot", "level", "runes", "sock", "num", "tags", "type", "tier", "cats", "ings", "out", "aka", "res", "alvl", "wp", "tab", "need")
+BRIEF = ("id", "kind", "name", "sub", "slot", "level", "runes", "sock", "num", "tags", "type", "tier", "cats", "ings", "out", "aka", "res", "alvl", "wp", "tab", "need", "who")
 
 
 class Wiki:
@@ -46,7 +46,13 @@ def load():
     return out
 
 
-WIKI = load()
+def speed_data():
+    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    try: return json.loads(db.execute("SELECT value FROM meta WHERE key='speed'").fetchone()[0])
+    finally: db.close()
+
+
+WIKI, SPEED = load(), speed_data()
 IMAGES = Images(os.environ.get("CAIN_IMAGES", "/images"))
 app = FastAPI(title="Cain", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
@@ -91,6 +97,19 @@ def healthz():
 @app.get("/api/meta")
 def meta():
     return {"version": VERSION, "default_mode": DEFAULT_MODE, "images": len(IMAGES), "counts": {m: len(w.entries) for m, w in WIKI.items()}}
+
+
+@app.get("/api/speed")
+def speed():
+    """Animation lengths and breakpoints for the calculators."""
+    return SPEED
+
+
+@app.get("/api/{mode}/weapons")
+def weapons(mode: str):
+    """Just what the attack speed calculator needs to know about each weapon."""
+    return [{"id": e["id"], "name": e["name"], "slot": e["slot"], "type": e["type"], "only": next((t[:-5] for t in e.get("tags", []) if t.endswith(" Only")), None), **e["hold"]}
+            for e in wiki(mode).entries if e.get("hold")]
 
 
 @app.get("/api/{mode}/tree")
