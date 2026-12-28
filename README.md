@@ -10,7 +10,7 @@
 </picture></p>
 <br>
 
-## What Problem does this solve?
+## Project Goal
 
 Often when I'm playing d2r I have about 4-5 window tabs open of different sites, one for ias calcualtor, one for runes, one for items.. etc. The goal of this app is to have a single solitary tool that's
 intuitive so you don't have to worry about that content going away (Amazon Basin for example) and using one UI with a smart search should help d2r productivity. 
