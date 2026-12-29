@@ -14,7 +14,7 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
@@ -49,13 +49,13 @@ def load():
     return out
 
 
-def speed_data():
+def stored(key):
     db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    try: return json.loads(db.execute("SELECT value FROM meta WHERE key='speed'").fetchone()[0])
+    try: return json.loads(db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()[0])
     finally: db.close()
 
 
-WIKI, SPEED = load(), speed_data()
+WIKI, SPEED, CLASSES = load(), stored("speed"), stored("classes")
 IMAGES = Images(os.environ.get("CAIN_IMAGES", "/images"))
 app = FastAPI(title="Cain", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
@@ -124,6 +124,14 @@ def tree(mode: str):
 @app.get("/api/{mode}/random")
 def surprise(mode: str):
     return brief(random.choice([e for e in wiki(mode).entries if e["kind"] in ("unique", "setitem", "runeword")]))
+
+
+@app.get("/api/{mode}/class/{name}")
+def class_page(mode: str, name: str):
+    w = wiki(mode)
+    page = CLASSES[mode].get(name)
+    if not page: raise HTTPException(404, "No such class in this game mode")
+    return {**page, "skills": [brief(e) for e in w.in_cat(f"classes/{name}/skills")]}
 
 
 @app.get("/api/{mode}/list/{cat:path}")

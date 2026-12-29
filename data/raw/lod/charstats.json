@@ -1,10 +1,10 @@
 [
-{"class": "Amazon", "StrAllSkills": "ModStr3a", "StrSkillTab1": "StrSklTabItem3", "StrSkillTab2": "StrSklTabItem2", "StrSkillTab3": "StrSklTabItem1"},
-{"class": "Assassin", "StrAllSkills": "ModStre8b", "StrSkillTab1": "StrSklTabItem19", "StrSkillTab2": "StrSklTabItem20", "StrSkillTab3": "StrSklTabItem21"},
-{"class": "Barbarian", "StrAllSkills": "ModStr3e", "StrSkillTab1": "StrSklTabItem11", "StrSkillTab2": "StrSklTabItem12", "StrSkillTab3": "StrSklTabItem10"},
-{"class": "Druid", "StrAllSkills": "ModStre8a", "StrSkillTab1": "StrSklTabItem16", "StrSkillTab2": "StrSklTabItem17", "StrSkillTab3": "StrSklTabItem18"},
-{"class": "Necromancer", "StrAllSkills": "ModStr3c", "StrSkillTab1": "StrSklTabItem8", "StrSkillTab2": "StrSklTabItem7", "StrSkillTab3": "StrSklTabItem9"},
-{"class": "Paladin", "StrAllSkills": "ModStr3b", "StrSkillTab1": "StrSklTabItem6", "StrSkillTab2": "StrSklTabItem5", "StrSkillTab3": "StrSklTabItem4"},
-{"class": "Sorceress", "StrAllSkills": "ModStr3d", "StrSkillTab1": "StrSklTabItem15", "StrSkillTab2": "StrSklTabItem14", "StrSkillTab3": "StrSklTabItem13"},
-{"class": "Warlock", "StrAllSkills": "ModStrge9", "StrSkillTab1": "StrSklTabItem24", "StrSkillTab2": "StrSklTabItem22", "StrSkillTab3": "StrSklTabItem23"}
+{"class": "Amazon", "str": 20, "dex": 25, "int": 15, "vit": 20, "hpadd": 30, "LifePerLevel": 8, "LifePerVitality": 12, "StrAllSkills": "ModStr3a", "StrSkillTab1": "StrSklTabItem3", "StrSkillTab2": "StrSklTabItem2", "StrSkillTab3": "StrSklTabItem1"},
+{"class": "Assassin", "str": 20, "dex": 20, "int": 25, "vit": 20, "hpadd": 30, "LifePerLevel": 8, "LifePerVitality": 12, "StrAllSkills": "ModStre8b", "StrSkillTab1": "StrSklTabItem19", "StrSkillTab2": "StrSklTabItem20", "StrSkillTab3": "StrSklTabItem21"},
+{"class": "Barbarian", "str": 30, "dex": 20, "int": 10, "vit": 25, "hpadd": 30, "LifePerLevel": 8, "LifePerVitality": 16, "StrAllSkills": "ModStr3e", "StrSkillTab1": "StrSklTabItem11", "StrSkillTab2": "StrSklTabItem12", "StrSkillTab3": "StrSklTabItem10"},
+{"class": "Druid", "str": 15, "dex": 20, "int": 20, "vit": 25, "hpadd": 30, "LifePerLevel": 6, "LifePerVitality": 8, "StrAllSkills": "ModStre8a", "StrSkillTab1": "StrSklTabItem16", "StrSkillTab2": "StrSklTabItem17", "StrSkillTab3": "StrSklTabItem18"},
+{"class": "Necromancer", "str": 15, "dex": 25, "int": 25, "vit": 15, "hpadd": 30, "LifePerLevel": 6, "LifePerVitality": 8, "StrAllSkills": "ModStr3c", "StrSkillTab1": "StrSklTabItem8", "StrSkillTab2": "StrSklTabItem7", "StrSkillTab3": "StrSklTabItem9"},
+{"class": "Paladin", "str": 25, "dex": 20, "int": 15, "vit": 25, "hpadd": 30, "LifePerLevel": 8, "LifePerVitality": 12, "StrAllSkills": "ModStr3b", "StrSkillTab1": "StrSklTabItem6", "StrSkillTab2": "StrSklTabItem5", "StrSkillTab3": "StrSklTabItem4"},
+{"class": "Sorceress", "str": 10, "dex": 25, "int": 35, "vit": 10, "hpadd": 30, "LifePerLevel": 4, "LifePerVitality": 8, "StrAllSkills": "ModStr3d", "StrSkillTab1": "StrSklTabItem15", "StrSkillTab2": "StrSklTabItem14", "StrSkillTab3": "StrSklTabItem13"},
+{"class": "Warlock", "str": 15, "dex": 20, "int": 20, "vit": 25, "hpadd": 30, "LifePerLevel": 8, "LifePerVitality": 12, "StrAllSkills": "ModStrge9", "StrSkillTab1": "StrSklTabItem24", "StrSkillTab2": "StrSklTabItem22", "StrSkillTab3": "StrSklTabItem23"}
 ]

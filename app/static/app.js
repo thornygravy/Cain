@@ -162,6 +162,7 @@ const link = e => `<a href="${href(e.id)}"><b class="q-${e.kind}">${esc(e.name)}
 async function category(id, my) {
   if (id === 'tools/speed') return speedPage(my);
   if (id === 'tools/breakpoints') return stepsPage(my);
+  if (/^classes\/\w+$/.test(id)) return classPage(id, my);
   const rows = await api(`${mode}/list/${id}`);
   if (my !== turn) return;
   reveal(id);
@@ -170,7 +171,7 @@ async function category(id, my) {
   const full = { 'items/unique': `Unique ${title}`, 'items/unique/weapon': `Unique ${title}`, 'items/base': `Base ${title}`, 'items/base/weapon': `Base ${title}`, runewords: `${title.replace(/s$/, '')} Runewords`,
     areas: id === 'areas/85' ? title : `${title} Areas`, monsters: id.includes('act') ? `${title} Monsters` : title }[up] || (/^classes\/\w+\//.test(id) ? `${names[up]} ${title}` : title);
   const head = `${crumbs(id)}<div class="head"><h1>${esc(full)}</h1><div class="sub" id="n"></div></div>`;
-  if (/^classes\/\w+(\/skills)?$/.test(id)) return treePage(id, head, rows, full);
+  if (/^classes\/\w+\/skills$/.test(id)) return treePage(id, head, rows, full);
   if (id.startsWith('runewords')) return runewordsPage(head, rows, full);
   if (id === 'tools') return folderPage(id, head, full);
   if (id.startsWith('monsters')) return monsterPage(head, rows, full);
@@ -252,17 +253,50 @@ function basePage(head, rows) {
   draw();
 }
 
+/* ---------- classes ---------- */
+async function classPage(id, my) {
+  const c = await api(`${mode}/class/${id.split('/')[1]}`);
+  if (my !== turn) return;
+  reveal(id);
+  const a = /^[AEIOU]/.test(c.name) ? 'an' : 'a';
+  const items = rows => `<div class="scroll"><table class="stackable gear"><thead><tr><th>Item</th><th>Base</th><th class="n">Level</th><th>Skill bonus</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td>${name(r)}</td><td data-l="Base">${esc(r.base)}</td><td class="n" data-l="Level">${r.level || ''}</td><td data-l="Bonus">${esc(r.bonus) || '–'}</td></tr>`).join('')}</tbody></table></div>`;
+  const builds = c.builds.map(b => `<article class="build"><h3>${esc(b.name)}</h3><p>${esc(b.what)}</p>
+    <h4>Put 20 points in</h4><div class="bskills">${b.skills.map(s => `<a class="q-skill" href="${href(s.id)}">${esc(s.name)}</a>`).join(', ')}</div>
+    <h4>Look for</h4><ul>${b.gear.map(g => `<li>${name(g, 'bgear')}</li>`).join('')}</ul></article>`).join('');
+  const tables = c.breakpoints.map(([title, rows]) => {
+    const [kind, ...rest] = title.split(', ');
+    return `<div class="bpt"><h3>${esc(kind)}${rest.length ? `<small>${esc(rest.join(', '))}</small>` : ''}</h3><table><thead><tr><th>Needed</th><th class="n">Frames</th></tr></thead><tbody>${rows.map(([v, f]) => `<tr><td>${v}%</td><td class="n">${f}</td></tr>`).join('')}</tbody></table></div>`;
+  }).join('');
+  const sets = c.gear.some(r => r.kind === 'set');
+  const parts = [
+    builds && ['builds', 'Builds', `<div class="builds">${builds}</div>`],
+    ['speed', 'Breakpoints', `<div class="bptables">${tables}</div><p class="sub">${c.more ? `Some forms and weapons use other steps. <a class="lk2" href="${href(`breakpoints-${c.name.toLowerCase()}`)}">All ${c.name} breakpoints</a>. ` : ''}Attack speed depends on the weapon: <a class="lk2" href="${cat('tools/speed')}">open the calculator</a>.</p>`],
+    c.gear.length && ['gear', `${c.name} Specific`, `${items(c.gear)}<p class="sub">Uniques only ${a} ${c.name} can equip${sets ? ', and the sets made for the class' : ''}.</p>
+      ${c.others.length ? `<details class="others"><summary>${c.others.length} other unique${c.others.length > 1 ? 's' : ''} with ${c.name} bonuses</summary>${items(c.others)}</details>` : ''}
+      <p class="sub"><a class="lk2" href="${cat(`${id}/gear`)}">All ${c.name} gear, bases included (${c.all_gear})</a></p>`],
+    ['trees', 'Skill trees', skillTrees(c.skills, true)],
+  ].filter(Boolean);
+  show(`${crumbs(id)}<header class="chead"><div class="cintro"><h1>${esc(c.name)}</h1><p>${esc(c.about)}</p>
+      <div class="jumps">${parts.map(([k, label]) => `<button class="btn" type="button" data-jump="c-${k}">${label}</button>`).join('')}</div></div>
+    <div class="cstats"><table><thead><tr>${c.stats.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody><tr>${c.stats.map(([, v]) => `<td>${v}</td>`).join('')}</tr></tbody></table>
+      <p>Starting stats. +${c.life[0]} life a level, +${c.life[1]} life a point of vitality.</p></div></header>
+    ${parts.map(([k, label, body]) => `<section id="c-${k}"><h2 class="csec">${label}</h2>${body}</section>`).join('')}`, c.name);
+}
+
 /* ---------- skills, monsters, areas ---------- */
-function treePage(id, head, rows, title) {
-  const skills = rows.filter(r => r.kind === 'skill'), gear = rows.length - skills.length, cls = id.split('/').slice(0, 2).join('/');
-  const trees = [0, 1, 2].map(t => {
+function skillTrees(skills, small) {
+  return `<div class="strees${small ? ' small' : ''}">${[0, 1, 2].map(t => {
     const own = skills.filter(s => s.tab[0] === t), at = Object.fromEntries(own.map(s => [s.id, s.tab]));
     const x = c => (c - .5) * 100, y = r => (r - .5) * 100;
     const lines = own.flatMap(s => (s.need || []).filter(n => at[n]).map(n => `<path d="M${x(at[n][2])} ${y(at[n][1])}L${x(s.tab[2])} ${y(s.tab[1])}"/>`)).join('');
-    return own.length ? `<section class="stree"><h2>${esc(own[0].tab[3])}</h2><div class="sgrid"><svg viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${own.sort((a, b) => a.tab[1] - b.tab[1] || a.tab[2] - b.tab[2]).map(s =>
-      `<a class="snode" href="${href(s.id)}" style="grid-area:${s.tab[1]}/${s.tab[2]}" title="${esc(s.lines[0])}"><b>${esc(s.name)}</b><small>Level ${s.level}</small></a>`).join('')}</div></section>` : '';
-  }).join('');
-  show(`${head}<div class="strees">${trees}</div>${gear ? `<div class="folders" style="margin-top:26px"><a class="folder" href="${cat(cls + '/gear')}">${icon('helm', 22)}<span>${esc(names[cls])} gear</span><span class="count">${gear}</span></a></div>` : ''}`, title);
+    return own.length ? `<section class="stree"><h${small ? 3 : 2}>${esc(own[0].tab[3])}</h${small ? 3 : 2}><div class="sgrid"><svg viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${own.sort((a, b) => a.tab[1] - b.tab[1] || a.tab[2] - b.tab[2]).map(s =>
+      `<a class="snode" href="${href(s.id)}" style="grid-area:${s.tab[1]}/${s.tab[2]}" title="${esc(s.lines[0])}"><b>${esc(s.name)}</b>${small ? '' : `<small>Level ${s.level}</small>`}</a>`).join('')}</div></section>` : '';
+  }).join('')}</div>`;
+}
+function treePage(id, head, rows, title) {
+  const skills = rows.filter(r => r.kind === 'skill'), gear = rows.length - skills.length, cls = id.split('/').slice(0, 2).join('/');
+  show(`${head}${skillTrees(skills)}${gear ? `<div class="folders" style="margin-top:26px"><a class="folder" href="${cat(cls + '/gear')}">${icon('helm', 22)}<span>${esc(names[cls])} gear</span><span class="count">${gear}</span></a></div>` : ''}`, title);
   total(skills.length, skills.length, 'skills');
 }
 const RES = ['Physical', 'Magic', 'Fire', 'Lightning', 'Cold', 'Poison'], DIFFS = ['Normal', 'Nightmare', 'Hell'];
@@ -352,6 +386,8 @@ async function entry(id, my) {
 main.addEventListener('click', ev => {
   const go = ev.target.closest('[data-go]'), all = ev.target.closest('[data-all]');
   if (go) setMode(go.dataset.go);
+  const jump = ev.target.closest('[data-jump]');
+  if (jump) document.getElementById(jump.dataset.jump).scrollIntoView();
   if (all) { all.parentElement.previousElementSibling.querySelector('[data-rest]').hidden = false; all.parentElement.remove(); }
 });
 

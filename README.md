@@ -21,6 +21,7 @@ Instead of having 4-5 tabs open of different websites (which you never know, mig
 - **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" will bring up Enigma for example.
 - **Runeword Awareness:** pick your runes to see only the runewords you can make. Filter by sockets, level, item and stats too.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
+- **Class Pages:** click a class for its starting stats, three builds, breakpoints, the gear made for it and its skill trees.
 - **Skill Trees:** every class laid out like in game, with a slider to see what each skill does from level 1 to 40, plus its synergies.
 - **Know Your Enemy:** life, resistances and immunities for every monster and boss, in all three difficulties. Pick an immunity to see who has it.
 - **Areas and Mercenaries:** level 85 areas, terror zones, who lives where, and how each mercenary grows.
@@ -36,6 +37,11 @@ Instead of having 4-5 tabs open of different websites (which you never know, mig
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/runes-dark.png">
   <img src="docs/screenshots/runes-light.png" alt="Eight runes picked, and the ten runewords they can make" width="900">
+</picture></p>
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/class-dark.png">
+  <img src="docs/screenshots/class-light.png" alt="The Amazon page, with starting stats, three builds and breakpoints" width="900">
 </picture></p>
 
 <p align="center"><picture>

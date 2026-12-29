@@ -184,3 +184,22 @@ def test_pictures(tmp_path):
     assert im.find({"id": "base-aegis", "code": "uow"}) is None
     with pytest.raises(ValueError): sprite_to_png(b"junk" * 20)
     with pytest.raises(ValueError): sprite_to_png(sprite(2, 2, 61))
+
+
+def test_class_pages():
+    page = lambda m, c: web.get(f"/api/{m}/class/{c}").json()
+    have = dict(classic=5, lod=7, rotw=8)
+    for m, w in WIKI.items():
+        names = [c["id"].split("/")[1] for c in next(t for t in web.get(f"/api/{m}/tree").json() if t["id"] == "classes")["children"]]
+        assert len(names) == have[m]
+        for c in names:
+            p = page(m, c)
+            assert len(p["skills"]) == 30 and len(p["builds"]) == (0 if m == "classic" else 3), (m, c)
+            linked = [x["id"] for b in p["builds"] for x in b["skills"] + b["gear"]] + [r["id"] for r in p["gear"] + p["others"]]
+            assert all(i in w.by_id for i in linked), (m, c)
+    zon = page("lod", "amazon")
+    assert zon["stats"] == [["Strength", 20], ["Dexterity", 25], ["Vitality", 20], ["Energy", 15], ["Life", 50]] and zon["life"] == [2, 3]
+    assert [r["name"] for r in zon["gear"]] == ["Lycander's Aim", "Lycander's Flank", "Titan's Revenge", "Stoneraven", "Thunderstroke", "M'avina's Battle Hymn", "Blood Raven's Charge"]
+    assert zon["gear"][0]["bonus"] == "+2 Amazon skills, +2 Bow and Crossbow" and len(zon["others"]) == 11
+    assert [t[0] for t in page("lod", "sorceress")["breakpoints"]][1] == "Faster Cast Rate, Lightning and Chain Lightning"
+    for m, c in (("lod", "warlock"), ("classic", "druid"), ("lod", "nobody")): assert web.get(f"/api/{m}/class/{c}").status_code == 404

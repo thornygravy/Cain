@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from stats import CLASSES, CODE, Stats, num, rng  # noqa: E402
 from world import World  # noqa: E402
+import classpage  # noqa: E402
 
 RAW = ROOT / "data/raw"
 load = lambda p: json.loads((RAW / p).read_text())
@@ -449,8 +450,11 @@ def main(out):
     out.unlink(missing_ok=True)
     db = sqlite3.connect(out)
     db.executescript("CREATE TABLE entry(mode TEXT, id TEXT, kind TEXT, name TEXT, data TEXT, PRIMARY KEY(mode, id)); CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);")
+    pages = {}
     for mode in ("classic", "lod", "rotw"):
-        es = Mode(mode).run()
+        m = Mode(mode)
+        es = m.run()
+        pages[mode] = classpage.pages(mode, es, m.raw["charstats"], SPEED["breakpoints"])
         db.executemany("INSERT INTO entry VALUES(?,?,?,?,?)", [(mode, e["id"], e["kind"], e["name"], json.dumps({k: v for k, v in e.items() if k == "sections" or v not in (None, [], "")}, ensure_ascii=False)) for e in es.values()])
         count = defaultdict(int)
         for e in es.values(): count[e["kind"]] += 1
@@ -460,6 +464,7 @@ def main(out):
     if lost: raise SystemExit(f"aliases.json names entries that don't exist: {sorted(lost)}")
     db.execute("INSERT INTO meta VALUES('tree', ?)", (json.dumps(TREE),))
     db.execute("INSERT INTO meta VALUES('speed', ?)", (json.dumps(SPEED),))
+    db.execute("INSERT INTO meta VALUES('classes', ?)", (json.dumps(pages, ensure_ascii=False),))
     db.commit(); db.execute("VACUUM"); db.close()
 
 
