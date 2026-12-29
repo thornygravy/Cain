@@ -19,7 +19,7 @@ const pic = (e, size) => e.img ? `<img src="/api/image/${encodeURIComponent(e.id
 const name = (e, cls = 'row-name') => `<a class="${cls} q-${e.kind}" href="${href(e.id)}">${esc(e.name)}</a>`;
 const runeName = id => id.replace('rune-', '').replace(/^./, c => c.toUpperCase());
 const runeChips = ids => ids.map(r => `<a class="chip" href="${href(r)}">${runeName(r)}</a>`).join(' ');
-document.addEventListener('error', ev => { const i = ev.target; if (i.tagName === 'IMG' && i.dataset.slot) i.outerHTML = icon(i.dataset.slot, i.dataset.size); }, true);
+document.addEventListener('error', ev => { const i = ev.target; if (i.parentElement?.classList.contains('stone')) return i.remove(); if (i.tagName === 'IMG' && i.dataset.slot) i.outerHTML = icon(i.dataset.slot, i.dataset.size); }, true);
 
 /* ---------- sidebar ---------- */
 function drawTree(current = '') {
@@ -58,7 +58,6 @@ async function setMode(m, redraw = true) {
   if (mode !== m) return;
   tree = t; names = {};
   (function walk(ns) { ns.forEach(n => { names[n.id] = n.name; walk(n.children); }); })(tree);
-  $('#status').textContent = `${MODES[m]}, ${meta.counts[m].toLocaleString()} entries`;
   if (redraw) route();
 }
 $('#modes').onclick = ev => { const b = ev.target.closest('button'); if (b) setMode(b.dataset.mode); };
@@ -168,10 +167,11 @@ async function category(id, my) {
   reveal(id);
   const title = names[id] || id;
   const up = id.split('/').slice(0, -1).join('/');
-  const full = { 'items/unique': `Unique ${title}`, 'items/unique/weapon': `Unique ${title}`, 'items/base': `Base ${title}`, 'items/base/weapon': `Base ${title}`, runewords: `${title} Runewords`,
+  const full = { 'items/unique': `Unique ${title}`, 'items/unique/weapon': `Unique ${title}`, 'items/base': `Base ${title}`, 'items/base/weapon': `Base ${title}`, runewords: `${title.replace(/s$/, '')} Runewords`,
     areas: id === 'areas/85' ? title : `${title} Areas`, monsters: id.includes('act') ? `${title} Monsters` : title }[up] || (/^classes\/\w+\//.test(id) ? `${names[up]} ${title}` : title);
   const head = `${crumbs(id)}<div class="head"><h1>${esc(full)}</h1><div class="sub" id="n"></div></div>`;
   if (/^classes\/\w+(\/skills)?$/.test(id)) return treePage(id, head, rows, full);
+  if (id.startsWith('runewords')) return runewordsPage(head, rows, full);
   if (id === 'tools') return folderPage(id, head, full);
   if (id.startsWith('monsters')) return monsterPage(head, rows, full);
   if (id.startsWith('areas')) return areaPage(id, head, rows, full);
@@ -188,61 +188,39 @@ function folderPage(id, head, title) {
 const total = (n, all, what) => { $('#n').textContent = n === all ? `${n} ${what}` : `${n} of ${all} ${what}`; };
 
 function listPage(id, head, rows) {
-  const rw = id.startsWith('runewords'), key = store.get('sort', 'name');
+  const key = store.get('sort', 'name');
   const kids = (tree.flatMap(function f(t) { return [t, ...t.children.flatMap(f)]; }).find(t => t.id === id)?.children || []);
   const kinds = [...new Set(rows.map(r => r.kind))];
   const KIND = { unique: 'Uniques', setitem: 'Set items', set: 'Sets', base: 'Base items', runeword: 'Runewords' };
   if (id === 'items/set') rows = rows.filter(r => r.kind === 'set');
   const cube = id.startsWith('cube') || id.startsWith('crafting');
-  const socks = [...new Set(rows.map(r => r.sock).filter(Boolean))].sort();
-  show(`${head}${kids.length && !rw && !cube ? `<div class="folders" style="margin-bottom:22px">${kids.map(k => `<a class="folder" href="${cat(k.id)}"><span>${esc(k.name)}</span><span class="count">${k.count}</span></a>`).join('')}</div>` : ''}
+  show(`${head}${kids.length && !cube ? `<div class="folders" style="margin-bottom:22px">${kids.map(k => `<a class="folder" href="${cat(k.id)}"><span>${esc(k.name)}</span><span class="count">${k.count}</span></a>`).join('')}</div>` : ''}
     <div class="tools"><input id="f" type="search" placeholder="Filter this list" aria-label="Filter this list">
     ${id.startsWith('classes/') && kinds.length > 1 ? `<select id="kind" aria-label="Kind"><option value="">Everything</option>${kinds.map(k => `<option value="${k}">${KIND[k] || k}</option>`).join('')}</select>` : ''}
-    ${rw ? `<select id="sock" aria-label="Sockets"><option value="">Any sockets</option>${socks.map(s => `<option value="${s}">${s} sockets</option>`).join('')}</select>` : ''}
     ${cube ? '' : `<select id="lvl" aria-label="Required level"><option value="">Any level</option>${[20, 30, 40, 50, 60, 70, 80].map(l => `<option value="${l}">Up to level ${l}</option>`).join('')}</select>
-    <select id="sort" aria-label="Sort"><option value="name">By name</option><option value="level">By level</option></select>`}
-    ${rw ? `<button class="btn" id="mine" type="button" aria-pressed="${have.size > 0}" aria-expanded="false">Runes I have</button>` : ''}</div>
-    ${rw ? '<div class="runepick" id="pick" hidden></div>' : ''}<div class="rows" id="rows"></div>`, names[id]);
+    <select id="sort" aria-label="Sort"><option value="name">By name</option><option value="level">By level</option></select>`}</div>
+    <div class="rows" id="rows"></div>`, names[id]);
   if ($('#sort')) $('#sort').value = key;
   const draw = () => {
-    const f = $('#f').value.toLowerCase().split(/\s+/).filter(Boolean), sk = $('#sock')?.value, lv = $('#lvl')?.value, kd = $('#kind')?.value, by = $('#sort')?.value;
+    const f = $('#f').value.toLowerCase().split(/\s+/).filter(Boolean), lv = $('#lvl')?.value, kd = $('#kind')?.value, by = $('#sort')?.value;
     let out = rows.filter(r => {
       const text = `${r.name} ${r.sub || ''} ${r.type || ''} ${(r.aka || []).join(' ')} ${(r.lines || []).join(' ')}`.toLowerCase();
-      if (!f.every(w => text.includes(w)) || (sk && r.sock != sk) || (lv && (r.level || 0) > +lv) || (kd && r.kind !== kd)) return false;
-      if (rw && have.size) { const bag = [...have]; return r.runes.every(x => bag.includes(x)); }
+      if (!f.every(w => text.includes(w)) || (lv && (r.level || 0) > +lv) || (kd && r.kind !== kd)) return false;
       return true;
     });
     if (cube) out.sort((a, b) => (a.num || 0) - (b.num || 0));
     else out.sort((a, b) => (by === 'level' ? (a.level || 0) - (b.level || 0) : 0) || a.name.localeCompare(b.name));
-    total(out.length, rows.length, id === 'items/set' ? 'sets' : cube ? 'recipes' : rw ? 'runewords' : 'entries');
-    $('#rows').innerHTML = out.map(r => row(r)).join('') || `<p class="none">Nothing matches these filters.${rw && have.size ? ' Add more runes, or clear the ones you picked.' : ''}</p>`;
+    total(out.length, rows.length, id === 'items/set' ? 'sets' : cube ? 'recipes' : 'entries');
+    $('#rows').innerHTML = out.map(r => row(r)).join('') || `<p class="none">Nothing matches these filters.</p>`;
   };
   main.querySelectorAll('.tools input, .tools select').forEach(el => el.oninput = () => { if (el.id === 'sort') store.set('sort', el.value); draw(); });
-  if (rw) runePicker(draw);
   draw();
-}
-async function runePicker(draw) {
-  const box = $('#pick'), btn = $('#mine');
-  btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', !box.hidden); };
-  const runes = (await api(`${mode}/list/runes`)).sort((a, b) => a.num - b.num);
-  if (!box.isConnected) return;
-  const paint = () => {
-    box.innerHTML = `<p>Pick the runes you have to see only the runewords you can make. Doubles count as one. <button class="btn" type="button" id="wipe"${have.size ? '' : ' hidden'}>Clear ${have.size}</button></p>` +
-      runes.map(r => `<button class="chip" type="button" data-rune="${r.id}" aria-pressed="${have.has(r.id)}">${runeName(r.id)}</button>`).join('');
-    btn.setAttribute('aria-pressed', have.size > 0); btn.textContent = have.size ? `Runes I have (${have.size})` : 'Runes I have';
-  };
-  box.onclick = ev => {
-    const r = ev.target.closest('[data-rune]')?.dataset.rune;
-    if (r) have.has(r) ? have.delete(r) : have.add(r); else if (ev.target.id === 'wipe') have.clear(); else return;
-    store.set('runes', [...have]); paint(); draw(); box.querySelector(`[data-rune="${r}"]`)?.focus();
-  };
-  paint();
 }
 const cell = (e, where) => (e.sections || []).filter(s => s.title.includes(where)).flatMap(s => s.lines).map(esc).join('<br>');
 function runesPage(head, rows) {
   rows.sort((a, b) => a.num - b.num);
   show(`${head}<div class="scroll"><table class="stackable"><thead><tr><th class="n">#</th><th>Rune</th><th class="n">Level</th><th>Weapon</th><th>Armor and helm</th><th>Shield</th></tr></thead><tbody>${rows.map(r =>
-    `<tr><td class="n" data-l="#">${r.num}</td><td class="nw">${name(r)}</td><td class="n" data-l="Level">${r.level || ''}</td><td data-l="Weapon">${cell(r, 'Weapon')}</td><td data-l="Armor">${cell(r, 'Armor')}</td><td data-l="Shield">${cell(r, 'Shield')}</td></tr>`).join('')}</tbody></table></div>`, 'Runes');
+    `<tr><td class="n" data-l="#">${r.num}</td><td>${stone(r.id, r.num)}</td><td class="n" data-l="Level">${r.level || ''}</td><td data-l="Weapon">${cell(r, 'Weapon')}</td><td data-l="Armor">${cell(r, 'Armor')}</td><td data-l="Shield">${cell(r, 'Shield')}</td></tr>`).join('')}</tbody></table></div>`, 'Runes');
   total(rows.length, rows.length, 'runes');
 }
 function gemsPage(head, rows) {

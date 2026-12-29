@@ -19,7 +19,7 @@ Instead of having 4-5 tabs open of different websites (which you never know, mig
 - **Three modes:** Classic, Lord of Destruction and Reign of the Warlock, that you can toggle at the top. Tells you when another version differs.
 - **Settings:** the gear in the sidebar has the theme, page size and what shows on the start page.
 - **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" will bring up Enigma for example.
-- **Runeword Awareness:** pick your runes to see only the runewords you can make.
+- **Runeword Awareness:** pick your runes to see only the runewords you can make. Filter by sockets, level, item and stats too.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
 - **Skill Trees:** every class laid out like in game, with a slider to see what each skill does from level 1 to 40, plus its synergies.
 - **Know Your Enemy:** life, resistances and immunities for every monster and boss, in all three difficulties. Pick an immunity to see who has it.

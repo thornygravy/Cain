@@ -145,6 +145,13 @@ def test_breakpoints_follow_the_formula():
         assert find(who, "Faster Hit Recovery") == table(n, 50, 999, False), who
 
 
+def test_runeword_filters():
+    r = {e["id"]: e for e in web.get("/api/lod/list/runewords").json()}
+    assert r["runeword-spirit"]["fits"] == ["Paladin Shield", "Shield", "Sword"]
+    assert "Amazon Bow" in r["runeword-faith"]["fits"] and "Sword" not in r["runeword-faith"]["fits"]
+    assert any("Crushing Blow" in l for l in r["runeword-destruction"]["extra"] + r["runeword-destruction"]["lines"])
+
+
 def test_no_leftover_placeholders():
     assert "+2 to Combat Skills (Barbarian Only)" in json.dumps(get("lod", "unique-arreats-face"))
     for m, w in WIKI.items():

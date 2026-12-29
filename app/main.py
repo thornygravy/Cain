@@ -14,7 +14,7 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
@@ -28,6 +28,8 @@ class Wiki:
         self.mode, self.entries = mode, rows
         self.by_id = {e["id"]: e for e in rows}
         self.index = Index(rows, model)
+        for e in rows:  # the kinds of item each runeword really fits, from its list of bases
+            if e["kind"] == "runeword": e["fits"] = sorted({self.by_id[b]["type"] for s in e["sections"] if s["title"] == "Bases That Work" for b in s["links"]})
         self.tree = [t for t in (self.count(*n) for n in tree) if t]
 
     def count(self, id, label, kids):
@@ -78,6 +80,7 @@ def brief(e):
     b = {k: e[k] for k in BRIEF if e.get(k)}
     lines = [l for s in e.get("sections", []) if not s.get("dim") for l in s.get("lines", [])]
     b["lines"] = lines if e["kind"] in ("runeword", "rune", "gem") else lines[:4]
+    if e["kind"] == "runeword": b["fits"], b["extra"] = e["fits"], [l for s in e["sections"] if s.get("dim") for l in s["lines"]]
     if e["kind"] == "skill": b["lines"] = [e["desc"]]
     if e["kind"] in ("rune", "gem"): b["sections"] = [s for s in e["sections"] if s.get("lines")]
     if e["kind"] == "base": b["facts"] = e.get("facts", [])
