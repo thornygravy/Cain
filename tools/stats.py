@@ -127,7 +127,7 @@ class Stats:
             return f"+{rng(a, b)} to {name}" + (f" ({cls} Only)" if cls else "")
         if c == "skilltab":
             text, cls = self.tabs[int(p or 0)]
-            return text.replace("%d", rng(a, b)) + f" ({cls} Only)"
+            return text.replace("%+d", "+%d").replace("%d", rng(a, b)) + f" ({cls} Only)"
         if c in CODE: return f"+{rng(a, b)} to {CODE[c]} Skill Levels"
         if c == "randclassskill": return f"+{p or 3} to Random Character Class Skills"
         if c == "skill-rand":

@@ -1,6 +1,7 @@
 """Cain: an offline Diablo II: Resurrected wiki."""
 import json
 import os
+import random
 import sqlite3
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.3.2"
+VERSION = "0.4.0"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
@@ -115,6 +116,11 @@ def weapons(mode: str):
 @app.get("/api/{mode}/tree")
 def tree(mode: str):
     return wiki(mode).tree
+
+
+@app.get("/api/{mode}/random")
+def surprise(mode: str):
+    return brief(random.choice([e for e in wiki(mode).entries if e["kind"] in ("unique", "setitem", "runeword")]))
 
 
 @app.get("/api/{mode}/list/{cat:path}")

@@ -145,6 +145,19 @@ def test_breakpoints_follow_the_formula():
         assert find(who, "Faster Hit Recovery") == table(n, 50, 999, False), who
 
 
+def test_no_leftover_placeholders():
+    assert "+2 to Combat Skills (Barbarian Only)" in json.dumps(get("lod", "unique-arreats-face"))
+    for m, w in WIKI.items():
+        bad = [e["id"] for e in w.entries if "%+" in json.dumps(e) or "%d" in json.dumps(e) or "%s" in json.dumps(e)]
+        assert not bad, (m, bad)
+
+
+def test_random():
+    for m in WIKI:
+        r = web.get(f"/api/{m}/random").json()
+        assert r["id"] in WIKI[m].by_id and r["kind"] in ("unique", "setitem", "runeword") and "lines" in r
+
+
 def test_calculator_weapons():
     w = {x["id"]: x for x in web.get("/api/lod/weapons").json()}
     assert len(w) == 300 and w["base-phase-blade"]["wsm"] == -30 and w["base-colossus-blade"]["either"] and w["base-javelin"]["thrown"]

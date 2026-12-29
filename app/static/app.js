@@ -50,7 +50,7 @@ const closeNav = () => { document.body.classList.remove('nav-open'); $('#menuBtn
 $('#menuBtn').onclick = () => { const on = document.body.classList.toggle('nav-open'); $('#menuBtn').setAttribute('aria-expanded', on); };
 $('#scrim').onclick = closeNav;
 
-/* ---------- modes and theme ---------- */
+/* ---------- game version ---------- */
 async function setMode(m, redraw = true) {
   mode = m; store.set('mode', m);
   document.querySelectorAll('#modes button').forEach(b => { const on = b.dataset.mode === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
@@ -58,7 +58,7 @@ async function setMode(m, redraw = true) {
   if (mode !== m) return;
   tree = t; names = {};
   (function walk(ns) { ns.forEach(n => { names[n.id] = n.name; walk(n.children); }); })(tree);
-  $('#status').textContent = `${meta.counts[m].toLocaleString()} entries`;
+  $('#status').textContent = `${MODES[m]}, ${meta.counts[m].toLocaleString()} entries`;
   if (redraw) route();
 }
 $('#modes').onclick = ev => { const b = ev.target.closest('button'); if (b) setMode(b.dataset.mode); };
@@ -66,18 +66,54 @@ $('#modes').onkeydown = ev => {
   const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], ks = Object.keys(MODES);
   if (d) { ev.preventDefault(); const m = ks[(ks.indexOf(mode) + d + 3) % 3]; setMode(m); $(`#modes [data-mode="${m}"]`).focus(); }
 };
-const THEMES = { auto: ['Theme: same as device', 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16'], dark: ['Theme: dark', 'M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z'], light: ['Theme: light', 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5'] };
-function theme(next) {
-  let t = document.documentElement.dataset.theme || 'auto';
-  if (next) {
-    t = { auto: 'dark', dark: 'light', light: 'auto' }[t];
-    t === 'auto' ? delete document.documentElement.dataset.theme : document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('cain.theme', t); } catch {}
-  }
-  $('#themeBtn').innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${THEMES[t][1]}"/></svg>`;
-  $('#themeBtn').title = THEMES[t][0]; $('#themeBtn').setAttribute('aria-label', THEMES[t][0]);
+
+/* ---------- settings ---------- */
+const DEFAULTS = { theme: 'auto', size: 'normal', switch: true, tries: false, seen: true, random: false, stats: false, counts: true };
+const set = { ...DEFAULTS, ...store.get('settings', {}) };
+try { set.theme = localStorage.getItem('cain.theme') || 'auto'; } catch {}  // kept as plain text on its own, so theme.js can read it before the page draws
+const SETTINGS = [
+  ['Look', [
+    ['theme', 'Theme', '', { auto: 'Device', dark: 'Dark', light: 'Light' }],
+    ['size', 'Page size', '', { small: 'Small', normal: 'Normal', large: 'Large' }],
+    ['counts', 'Entry counts', 'How many entries each category has'],
+  ]],
+  ['Game version', [['switch', 'Version switch at the top', 'When off, it moves in here']]],
+  ['Start page', [
+    ['tries', 'Search suggestions', 'A few searches to try'],
+    ['random', 'Random find', 'A different unique, set item or runeword every visit'],
+    ['seen', 'Recently viewed', 'The last 8 pages you opened. When off, nothing new is remembered'],
+  ]],
+  ['Lists', [['stats', 'Always show stats', 'Opens every item in lists and search, no need to press View']]],
+];
+function applySettings() {
+  const root = document.documentElement;
+  set.theme === 'auto' ? delete root.dataset.theme : root.dataset.theme = set.theme;
+  root.dataset.size = set.size;
+  root.classList.toggle('no-counts', !set.counts);
+  root.classList.toggle('no-switch', !set.switch);
+  set.switch ? $('.topbar').append($('#modes')) : $('#modeSlot')?.append($('#modes'));
 }
-$('#themeBtn').onclick = () => theme(true);
+function drawSettings() {
+  if (!$('#settings').contains($('#modes'))) $('#setBody').innerHTML = '';
+  else $('.topbar').append($('#modes'));  // keep the switch while the box is redrawn
+  $('#setBody').innerHTML = SETTINGS.map(([title, items]) => `<section><h3>${title}</h3>${items.map(([k, label, hint, picks]) => picks
+    ? `<div class="set-row"><span id="l-${k}">${label}</span><div class="modes" role="radiogroup" aria-labelledby="l-${k}">${Object.entries(picks).map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}"${set[k] === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>`
+    : `<label class="set-row"><span>${label}<small>${hint}</small></span><input class="switch" type="checkbox" role="switch" name="${k}"${set[k] ? ' checked' : ''}></label>`).join('')}
+    ${title === 'Game version' ? '<div id="modeSlot"></div>' : ''}${title === 'Start page' && store.get('seen', []).length ? '<button class="btn" id="forget" type="button">Clear recently viewed</button>' : ''}</section>`).join('');
+  applySettings();
+}
+function saveSettings() {
+  store.set('settings', { ...set, theme: undefined });
+  try { localStorage.setItem('cain.theme', set.theme); } catch {}
+  applySettings();
+  if (!/^#\/(c\/tools|speed)/.test(location.hash)) route();  // the calculators have nothing to redraw
+}
+$('#setBtn').onclick = () => { closeNav(); drawSettings(); $('#settings').showModal(); };
+$('#setClose').onclick = () => $('#settings').close();
+$('#settings').onclick = ev => { if (ev.target === $('#settings')) $('#settings').close(); };
+$('#setBody').onchange = ev => { const t = ev.target; if (t.name in DEFAULTS) { set[t.name] = t.type === 'checkbox' ? t.checked : t.value; saveSettings(); } };
+$('#setBody').addEventListener('click', ev => { if (ev.target.id === 'forget') { store.set('seen', []); ev.target.remove(); route(); } });
+$('#setReset').onclick = () => { Object.assign(set, DEFAULTS); saveSettings(); drawSettings(); };
 
 /* ---------- pieces ---------- */
 function crumbs(id, last) {
@@ -100,7 +136,7 @@ function row(e, opt = {}) {
   const why = opt.q && e.why?.length ? `<div class="why">${e.why.map(l => light(l, opt.q)).join(' &middot; ')}</div>` : '';
   const lines = e.lines || [];
   return `<div class="row"><a class="thumb" href="${href(e.id)}" tabindex="-1" aria-hidden="true">${pic(e, 28)}</a><div>${name(e)}<div class="meta">${bits.map(b => b.startsWith('<') ? b : `<span>${b}</span>`).join('')}</div>${why}</div>
-    ${lines.length ? `<button class="btn" type="button" data-more aria-expanded="false" aria-label="Show stats for ${esc(e.name)}">View</button><div class="more" hidden>${lines.map(l => `<div class="stat">${esc(l)}</div>`).join('')}${e.kind === 'unique' || e.kind === 'setitem' ? `<div><a class="lk" href="${href(e.id)}">Open ${esc(e.name)}</a></div>` : ''}</div>` : '<span></span>'}</div>`;
+    ${lines.length ? `<button class="btn" type="button" data-more aria-expanded="${set.stats}" aria-label="Stats for ${esc(e.name)}">${set.stats ? 'Hide' : 'View'}</button><div class="more"${set.stats ? '' : ' hidden'}>${lines.map(l => `<div class="stat">${esc(l)}</div>`).join('')}${e.kind === 'unique' || e.kind === 'setitem' ? `<div><a class="lk" href="${href(e.id)}">Open ${esc(e.name)}</a></div>` : ''}</div>` : '<span></span>'}</div>`;
 }
 main.addEventListener('click', ev => {
   const b = ev.target.closest('[data-more]');
@@ -109,13 +145,17 @@ main.addEventListener('click', ev => {
 const show = (html, title) => { main.innerHTML = `<div class="page">${html}</div>`; document.title = title ? `${title} - Cain` : 'Cain'; };
 
 /* ---------- pages ---------- */
-function home() {
+const TRIES = { classic: ['stone of jordan', 'mf boots', 'cow level'], lod: ['shako', 'armor that lets me teleport', 'fcr amulet', 'blizzard', 'pindle', 'cow level'], rotw: ['warlock grimoire', 'armor that lets me teleport', 'cold sunder', 'miasma bolt', 'pindle'] };
+async function home(my) {
+  const find = set.random ? await api(`${mode}/random`) : null;
+  if (my !== turn) return;
   plainTree();
-  const seen = store.get('seen', []);
+  const seen = set.seen ? store.get('seen', []) : [];
   const cards = tree.flatMap(t => t.id === 'items' ? t.children : [t]);
   const glyphs = { 'items/unique': 'helm', 'items/set': 'set', 'items/base': 'sword', 'items/misc': 'misc', runewords: 'runeword', runes: 'rune', gems: 'gem', cube: 'cube', crafting: 'crafting', classes: 'classes', monsters: 'monster', areas: 'area', mercs: 'merc', tools: 'tool' };
-  show(`<div class="head"><h1>${LONG[mode]}</h1></div>
+  show(`<div class="head"><h1>${LONG[mode]}</h1>${set.tries ? `<div class="sub tries"><span>Try</span>${TRIES[mode].map(t => `<a class="btn" href="#/s/${encodeURIComponent(t)}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="folders">${cards.map(c => `<a class="folder" href="${cat(c.id)}">${icon(glyphs[c.id], 22)}<span>${esc(c.name)}</span>${c.id === 'tools' ? '' : `<span class="count">${c.count}</span>`}</a>`).join('')}</div>
+    ${find ? `<h2>Random find</h2><div class="rows">${row(find)}</div>` : ''}
     ${seen.length ? `<h2>Recently viewed</h2><div class="links">${seen.map(link).join('')}</div>` : ''}`);
 }
 const link = e => `<a href="${href(e.id)}"><b class="q-${e.kind}">${esc(e.name)}</b><small>${esc(e.kind === 'runeword' ? e.runes.map(runeName).join(' ') + ' in ' + e.type : e.sub)}</small></a>`;
@@ -304,7 +344,7 @@ async function entry(id, my) {
   }
   if (my !== turn) return;
   if (e.kind === 'tool') return e.id === 'tool-attack-speed' ? speedPage(my) : stepsPage(my, e.who);
-  store.set('seen', [{ id: e.id, name: e.name, kind: e.kind, sub: e.sub, type: e.type, runes: e.runes }, ...store.get('seen', []).filter(s => s.id !== id)].slice(0, 8));
+  if (set.seen) store.set('seen', [{ id: e.id, name: e.name, kind: e.kind, sub: e.sub, type: e.type, runes: e.runes }, ...store.get('seen', []).filter(s => s.id !== id)].slice(0, 8));
   const home = e.cats[0], recipe = e.kind === 'cube' || e.kind === 'craft';
   reveal(home);
   const ref = i => e.refs[i], lines = e.sections.filter(s => s.lines), links = e.sections.filter(s => s.links);
@@ -357,11 +397,11 @@ async function route() {
     else if (kind === 'e') await entry(text, my);
     else if (kind === 'speed') await speedPage(my, text);
     else if (kind === 's' && text) await search(text, my);
-    else home();
+    else await home(my);
   } catch (e) {
     if (my !== turn) return;
     plainTree();
-    if (e.status === 404) show(`<h1>Nothing here in ${LONG[mode]}</h1><p class="sub">This category is empty in this version of the game. Switch versions at the top, or pick another from the sidebar.</p>`, 'Nothing here');
+    if (e.status === 404) show(`<h1>Nothing here in ${LONG[mode]}</h1><p class="sub">This category is empty in this version of the game. Switch versions ${set.switch ? 'at the top' : 'in settings'}, or pick another from the sidebar.</p>`, 'Nothing here');
     else show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>', 'Offline');
   }
 }
@@ -381,11 +421,12 @@ $('#searchForm').onsubmit = async ev => {
 };
 $('#searchClear').onclick = () => { input.value = ''; input.oninput(); input.focus(); };
 document.addEventListener('keydown', ev => {
+  if ($('#settings').open) return;
   if (ev.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); input.focus(); input.select(); }
   if (ev.key === 'Escape') { closeNav(); if (document.activeElement === input) input.blur(); }
 });
 (async () => {
-  theme();
+  applySettings(); drawSettings();
   try { meta = await api('meta'); } catch { return show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>'); }
   await setMode(MODES[store.get('mode')] ? store.get('mode') : meta.default_mode);
 })();

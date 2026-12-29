@@ -17,6 +17,7 @@ Instead of having 4-5 tabs open of different websites (which you never know, mig
 ## Features
 
 - **Three modes:** Classic, Lord of Destruction and Reign of the Warlock, that you can toggle at the top. Tells you when another version differs.
+- **Settings:** the gear in the sidebar has the theme, page size and what shows on the start page.
 - **Search:** Intelligent search, if you can't think of the name, type a phrase "teleporting armor" will bring up Enigma for example.
 - **Runeword Awareness:** pick your runes to see only the runewords you can make.
 - **No Rune Unturned** a base lists its runewords, a rune lists its recipes, a runeword lists every base it fits.
