@@ -8,10 +8,12 @@ const STATS = {
   'Life steal': /Life Stolen/, 'Mana steal': /Mana Stolen/, "Can't be frozen": /Cannot Be Frozen/i, 'Casts a spell': /Chance to cast/i,
 };
 const runeNum = {};
+/* One chipped stone, narrower at the top. */
+const SHAPE = 'M13 2L33 3L38 8L41 22L46 43L42 50L10 50L2 45L5 31L10 9Z';
 /* A rune as a carved stone. Shows your own picture instead when one was added to the pictures folder. */
 function stone(id, num = runeNum[id], tag = 'a') {
-  const n = runeName(id), tier = num >= 23 ? ' high' : num >= 12 ? ' mid' : '';
-  return `<${tag} class="stone${tier}" ${tag === 'a' ? `href="${href(id)}"` : 'type="button" data-rune="' + id + '" aria-pressed="' + have.has(id) + '"'} title="${n} Rune">${n}${meta.images ? `<img src="/api/image/${id}" alt="">` : ''}</${tag}>`;
+  const n = runeName(id);
+  return `<${tag} class="stone len${n.length}" ${tag === 'a' ? `href="${href(id)}"` : 'type="button" data-rune="' + id + '" aria-pressed="' + have.has(id) + '"'} title="${n} Rune"><svg viewBox="0 0 48 52" preserveAspectRatio="none" aria-hidden="true"><path d="${SHAPE}"/></svg><b>${n}</b>${meta.images ? `<img src="/api/image/${id}" alt="">` : ''}</${tag}>`;
 }
 const picked = { text: '', sockets: new Set(), fits: new Set(), stats: new Set(), level: 0 };
 

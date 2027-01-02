@@ -4,6 +4,7 @@
   --bg: #111010; --panel: #191716; --raise: #24211f; --line: #37322e; --line-soft: #292522;
   --text: #ece7df; --muted: #aba297; --faint: #857c71; --focus: #c9a45c; --mark: #f6d65b; --mark-ink: #241c00; --warn: #f0a36b;
   --unique: #d0b074; --set: #55d05a; --rune: #f2a143; --magic: #9a9cff; --plain: #ece7df; --tip: #0a0909;
+  --stone-ink: var(--unique); --stone-fill: #0b0a09;
   --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -13,12 +14,14 @@
   --bg: #f3f0eb; --panel: #faf8f5; --raise: #fff; --line: #d9d2c7; --line-soft: #e6e0d7;
   --text: #221d18; --muted: #655c51; --faint: #7d7367; --focus: #8a6413; --mark: #ffe066; --warn: #a4480f;
   --unique: #80601a; --set: #1b7426; --rune: #a64c00; --magic: #4144c4; --plain: #221d18; --tip: #fff;
+  --stone-ink: #533c0b; --stone-fill: #fdf8ec;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     --bg: #f3f0eb; --panel: #faf8f5; --raise: #fff; --line: #d9d2c7; --line-soft: #e6e0d7;
     --text: #221d18; --muted: #655c51; --faint: #7d7367; --focus: #8a6413; --mark: #ffe066; --warn: #a4480f;
     --unique: #80601a; --set: #1b7426; --rune: #a64c00; --magic: #4144c4; --plain: #221d18; --tip: #fff;
+    --stone-ink: #533c0b; --stone-fill: #fdf8ec;
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -183,7 +186,7 @@ td .row-name { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .rest { display: contents; }
 @media (max-width: 860px), (pointer: coarse) { .search kbd { display: none; } }
-@media (max-width: 345px) { .brand-word { display: none; } }
+@media (max-width: 345px) { .brand-word { display: none; } .rword .stone { font-size: 13.5px; } }
 
 /* skills, monsters, areas */
 .q-boss { color: var(--unique); } .q-skill { color: var(--magic); } .q-monster, .q-area, .q-merc { color: var(--plain); }
@@ -276,14 +279,15 @@ label.set-row { cursor: pointer; }
 @media (max-width: 345px) { .set-row .modes span { padding: 0 7px; font-size: 13px; } }
 
 /* rune stones */
-.stone { position: relative; display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0 2px; border: 0; color: #1d1814; font: 700 14px/1 var(--serif); text-shadow: 0 1px 0 rgba(255, 255, 255, .38);
-  background: radial-gradient(circle at 32% 20%, #c3bbae, #978e81 48%, #6b6358); border-radius: 46% 48% 34% 36% / 40% 42% 30% 28%; box-shadow: inset 0 2px 2px rgba(255, 255, 255, .4), inset 0 -4px 5px rgba(0, 0, 0, .38), 0 1px 3px rgba(0, 0, 0, .5); }
-.stone.high { background: radial-gradient(circle at 32% 20%, #f0cd88, #c58f42 48%, #855521); }
-.stone.mid { background: radial-gradient(circle at 32% 20%, #d5c5a4, #ab946b 48%, #75603d); }
-a.stone:hover, button.stone:hover { filter: brightness(1.12); }
+.stone { position: relative; display: inline-grid; place-items: center; width: 54px; height: 58px; padding: 6px 0 0; border: 0; background: none; color: var(--stone-ink); font: 900 16px/1 var(--serif); }
+.stone svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stone path { fill: var(--stone-fill); stroke: var(--stone-ink); stroke-width: 2.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.stone b { position: relative; font-weight: inherit; -webkit-text-stroke: .35px currentColor; }
+.stone.len4 b { font-size: .9em; } .stone.len5 b { font-size: .82em; }
+a.stone:hover path, button.stone:hover path { fill: color-mix(in srgb, var(--stone-ink) 20%, var(--stone-fill)); }
 .stone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.stone:has(img) { background: none; box-shadow: none; color: transparent; text-shadow: none; }
-.stones { display: flex; flex-wrap: wrap; gap: 5px; }
+.stone:has(img) svg, .stone:has(img) b { display: none; }
+.stones { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* runewords */
 .rwords { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 32px; align-items: start; }
@@ -293,17 +297,21 @@ a.stone:hover, button.stone:hover { filter: brightness(1.12); }
 .filters h2 output { font-weight: 400; color: var(--muted); }
 .filters input[type="search"] { width: 100%; height: 38px; margin-top: 16px; padding: 0 12px; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; }
 .filters input[type="range"] { width: 100%; accent-color: var(--focus); }
-.filters .stones { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
-.filters .stone { width: 100%; height: 36px; font-size: 12px; opacity: .5; }
-.filters .stone[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--rune); outline-offset: 1px; }
+.filters .stones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 12px; }
+.filters .stone { width: 100%; height: 53px; font-size: 15px; opacity: .5; }
+.filters .stone[aria-pressed="true"] { opacity: 1; color: var(--stone-fill); }
+.filters .stone[aria-pressed="true"] path { fill: var(--stone-ink); }
 .filters .stones.idle .stone { opacity: 1; }
 .picks { display: flex; flex-wrap: wrap; gap: 5px; }
 .filters .picks .chip { padding: 4px 9px; min-height: 30px; }
 .filters .modes { justify-self: stretch; } .filters .modes button { flex: 1; min-height: 30px; padding: 4px 8px; font-size: 13px; }
-.rwhead, .rword { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(200px, 1.5fr) minmax(100px, 1fr) 52px 68px; gap: 4px 16px; align-items: center; }
+.rwhead, .rword { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2.4fr) minmax(90px, .8fr) 44px 68px; gap: 4px 16px; align-items: center; }
 .rwhead { padding: 0 14px 8px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
 .rwhead button { padding: 0; font-weight: 600; text-align: left; background: none; border: 0; } .rwhead button:hover, .rwhead [aria-pressed="true"] { color: var(--text); }
-.rword { padding: 10px 14px; } .rword:nth-child(odd) { background: var(--panel); }
+.rword { padding: 14px; }
+.rword .stones { gap: 8px; } .rword .stone { width: 52px; height: 56px; }
+.rword .stones:has(> :nth-child(6)) { max-width: 172px; }  /* six read better as three and three than five and one */ .rword:nth-child(odd) { background: var(--panel); }
+.rword .fit .tag { display: inline-block; white-space: normal; }
 .rword .lv { font-variant-numeric: tabular-nums; } .rword .fit { color: var(--muted); font-size: 14px; }
 .rword .more { grid-column: 1 / -1; columns: 2; column-gap: 28px; margin-top: 8px; padding: 4px 0 6px 14px; } .rword .more div { break-inside: avoid; } .rword .more .extra { color: var(--muted); }
 .rwhits { display: flex; justify-content: space-between; align-items: center; min-height: 36px; margin-bottom: 8px; color: var(--muted); font-size: 14px; }
@@ -311,12 +319,30 @@ a.stone:hover, button.stone:hover { filter: brightness(1.12); }
   .rwords { grid-template-columns: 1fr; gap: 16px; }
   .filters { order: 0; position: static; padding: 0 16px; } .filters[open] { padding-bottom: 16px; }
   .filters summary { display: block; padding: 11px 0; font-weight: 600; cursor: pointer; } .filters input[type="search"] { margin-top: 4px; }
-  .filters .stones { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+  .filters .stones { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); }
 }
+@media (min-width: 1181px) {
+  .filters { max-height: calc(100dvh - 108px); overflow-y: auto; }  /* taller than the window, so it scrolls by itself */
+}
+@media (min-width: 861px) and (max-width: 1420px) {  /* not room for five columns: what it goes in moves under the name */
+  .rwhead, .rword { grid-template-columns: minmax(110px, 1fr) minmax(0, 2.2fr) 44px 68px; }
+  .rwhead span:nth-of-type(2) { display: none; }
+  .rword { grid-template-areas: "name runes lv btn" "fit runes lv btn" "more more more more"; }
+  .rword > .row-name { grid-area: name; align-self: end; } .rword > .stones { grid-area: runes; } .rword > .fit { grid-area: fit; align-self: start; }
+  .rword > .lv { grid-area: lv; } .rword > .btn { grid-area: btn; } .rword > .more { grid-area: more; }
+  .rword .stones { gap: 6px; } .rword .stone { width: 48px; height: 52px; font-size: 15px; } .rword .stones:has(> :nth-child(6)) { max-width: 156px; }
+}
+@media (min-width: 1181px) and (max-width: 1380px) {
+  .rwords { grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+  .filters .stones { gap: 7px; } .filters .stone { font-size: 14px; }
+}
+.rwords #rows { container-type: inline-size; }
+@container (max-width: 575px) { .rword .stones:has(> :nth-child(5)) { max-width: 156px; } }
 @media (max-width: 700px) {
   .rwhead { display: none; } .rword { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 10px; gap: 6px 12px; }
   .rword .stones { grid-area: 2 / 1 / 3 / 3; } .rword .fit { grid-area: 3 / 1; } .rword .lv { grid-area: 1 / 2; color: var(--muted); font-size: 14px; } .rword .lv::before { content: "Level "; }
   .rword .btn { grid-area: 3 / 2; } .rword .more { columns: 1; }
+  .rword .stones { flex-wrap: nowrap; gap: 6px; } .rword .stones:has(> :nth-child(5)) { max-width: none; } .rword .stone { flex: 0 1 52px; min-width: 0; }
 }
 @media (max-width: 860px) { .stackable td[data-l="#"] { display: none; } }
 
