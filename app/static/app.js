@@ -13,7 +13,7 @@ async function api(path) {
   if (!r.ok) { const e = new Error('api'); e.status = r.status; e.detail = (await r.json().catch(() => ({}))).detail; throw e; }
   return r.json();
 }
-const href = id => `#/e/${encodeURIComponent(id)}`;
+const href = id => id.startsWith('class-') ? `#/c/classes/${id.slice(6)}` : `#/e/${encodeURIComponent(id)}`;
 const cat = id => `#/c/${id}`;
 const pic = (e, size) => e.img ? `<img src="/api/image/${encodeURIComponent(e.id)}" alt="" loading="lazy" data-slot="${esc(e.slot)}" data-size="${size}">` : icon(e.slot, size);
 const name = (e, cls = 'row-name') => `<a class="${cls} q-${e.kind}" href="${href(e.id)}">${esc(e.name)}</a>`;
@@ -332,7 +332,7 @@ function areaPage(id, head, rows, title) {
 const grid = t => `<table class="res"><thead><tr>${t.cols.map((c, i) => `<th${i ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r =>
   `<tr>${r.map((c, i) => i ? `<td class="n${RES.includes(r[0]) && parseInt(c) >= 100 ? ' immune' : ''}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 const STEPS = [1, 5, 10, 15, 20, 30, 40];
-const skillTable = ls => grid({ cols: ['Level', ...STEPS], rows: ls.map(([a, b, v]) => [(a.replace(/[:\s+]+$/, '') + (a && b.trim() ? (/^[%)]/.test(b) ? ' ' : ', ') : '') + b.trim()).replace(/^./, c => c.toUpperCase()) || 'Bonus', ...STEPS.map(l => v[l - 1])]) });
+const skillTable = ls => grid({ cols: ['Level', ...STEPS], rows: ls.map(([a, b, v]) => [(a.replace(/[:\s+]+$/, '') + (a && b.trim() ? (/^[%)]/.test(b) ? ` ${b.trim()}` : ` (${b.trim()})`) : b.trim())).replace(/^./, c => c.toUpperCase()) || 'Bonus', ...STEPS.map(l => v[l - 1])]) });
 function skillSlider(ls) {
   const s = $('#slvl'); if (!s) return;
   const draw = () => { const l = +s.value; $('#slab').textContent = `Level ${l}`; $('#slines').innerHTML = ls.map(([a, b, v]) => `<div class="stat">${esc(a + v[l - 1] + b)}</div>`).join(''); };
@@ -355,6 +355,7 @@ async function entry(id, my) {
     return;
   }
   if (my !== turn) return;
+  if (e.kind === 'class') return location.replace(href(e.id));
   if (e.kind === 'tool') return e.id === 'tool-attack-speed' ? speedPage(my) : stepsPage(my, e.who);
   if (set.seen) store.set('seen', [{ id: e.id, name: e.name, kind: e.kind, sub: e.sub, type: e.type, runes: e.runes }, ...store.get('seen', []).filter(s => s.id !== id)].slice(0, 8));
   const home = e.cats[0], recipe = e.kind === 'cube' || e.kind === 'craft';
@@ -367,7 +368,7 @@ async function entry(id, my) {
   show(`${crumbs(home, true)}<div class="entry"><article class="tip"><div class="pic">${pic(e, 68)}</div><h1 class="q-${e.kind}">${esc(e.name)}</h1>
     ${recipe ? '' : `<div class="base">${e.base ? `<a class="lk" href="${href(e.base)}">${esc(e.sub)}</a>` : esc(e.sub || '')}</div>`}${e.runes ? `<div class="runes">${runeChips(e.runes)}</div>` : ''}
     ${e.facts?.length ? `<div class="facts">${e.facts.map(([k, v]) => `<div><span>${esc(k)}:</span> ${esc(v)}</div>`).join('')}</div>` : ''}${ings}
-    ${e.desc ? `<p class="desc">${esc(e.desc.replace(/^./, c => c.toUpperCase()))}.</p>` : ''}
+    ${e.desc ? `<p class="desc">${esc(e.desc.replace(/(^|\n\n)./g, c => c.toUpperCase()))}</p>` : ''}
     ${e.levels?.length ? `<label class="slider"><span id="slab"></span><input type="range" id="slvl" min="1" max="40" aria-label="Skill level"></label><div id="slines"></div>` : ''}
     ${small ? grid(tables[0].table) : ''}
     ${lines.map(s => `${s.title === first && s.title === 'Stats' ? '' : `<h3>${esc(s.title)}</h3>`}${s.lines.map(l => `<div class="stat${s.dim ? ' dim' : s.set ? ' set' : ''}">${esc(l)}</div>`).join('')}`).join('')}
@@ -419,12 +420,51 @@ async function route() {
     else show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>', 'Offline');
   }
 }
-window.addEventListener('hashchange', () => { closeNav(); main.scrollTop = 0; route(); });
+
+/* Back and Forward should find a page the way you left it: filters, opened rows and how far down you were.
+   Each history entry gets a key, and what the page looked like is kept under it while the tab is open. */
+const views = new Map();
+let view;
+const mark = () => { if (!history.state?.k) history.replaceState({ k: Math.random().toString(36).slice(2) }, ''); return history.state.k; };
+function keep() {
+  const head = [...main.querySelectorAll('th [data-s]')].find(b => b.closest('th').ariaSort);
+  views.set(view, {
+    top: main.scrollTop,
+    fields: [...main.querySelectorAll('.tools input, .tools select')].filter(el => el.id).map(el => [el.id, el.value]),
+    sort: head && [head.dataset.s, head.closest('th').ariaSort],
+    open: [...main.querySelectorAll('[data-more][aria-expanded="true"]')].map(b => b.getAttribute('aria-label')),
+    all: [...main.querySelectorAll('[data-rest]')].map(el => !el.hidden),
+  });
+}
+function putBack(v) {
+  for (const [id, value] of v.fields) {
+    const el = document.getElementById(id);
+    if (el && el.value !== value) { el.value = value; el.dispatchEvent(new Event('input')); }
+  }
+  if (v.sort) for (let i = 0; i < 2; i++) {  // a press sorts by the column, a second one turns it around
+    const b = main.querySelector(`th [data-s="${v.sort[0]}"]`);
+    if (b && b.closest('th').ariaSort !== v.sort[1]) b.click();
+  }
+  main.querySelectorAll('[data-more]').forEach(b => { if (v.open.includes(b.getAttribute('aria-label')) !== (b.getAttribute('aria-expanded') === 'true')) b.click(); });
+  [...main.querySelectorAll('[data-rest]')].forEach((el, i) => { if (v.all[i] && el.hidden) el.parentElement.nextElementSibling?.querySelector('[data-all]')?.click(); });
+  document.activeElement?.closest?.('#main') && document.activeElement.blur();
+  main.scrollTop = v.top;
+}
+window.addEventListener('hashchange', async () => {
+  closeNav();
+  if (view) keep();
+  const key = view = mark(), before = views.get(key);
+  main.scrollTop = 0;
+  await route();
+  if (before && key === view) putBack(before);
+});
 let timer;
 input.oninput = () => { clearTimeout(timer); timer = setTimeout(() => {
   const q = input.value.trim(), on = location.hash.startsWith('#/s/');
-  if (!q) { if (on) { history.replaceState(null, '', '#/'); route(); } return; }
-  history[on ? 'replaceState' : 'pushState'](null, '', `#/s/${encodeURIComponent(q)}`); route();
+  if (!q) { if (on) { history.replaceState(history.state, '', '#/'); route(); } return; }
+  if (on) history.replaceState(history.state, '', `#/s/${encodeURIComponent(q)}`);
+  else { keep(); history.pushState(null, '', `#/s/${encodeURIComponent(q)}`); view = mark(); }
+  route();
 }, 110); };
 $('#searchForm').onsubmit = async ev => {
   ev.preventDefault(); clearTimeout(timer);
@@ -436,11 +476,20 @@ $('#searchForm').onsubmit = async ev => {
 $('#searchClear').onclick = () => { input.value = ''; input.oninput(); input.focus(); };
 document.addEventListener('keydown', ev => {
   if ($('#settings').open) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
+  if (step && location.hash.startsWith('#/s/')) {
+    const found = [...main.querySelectorAll('.rows .row-name')], at = found.indexOf(document.activeElement);
+    if (at >= 0 || (document.activeElement === input && step > 0 && found.length)) {
+      ev.preventDefault();
+      at + step < 0 ? input.focus() : found[Math.min(at + step, found.length - 1)].focus();
+    }
+  }
   if (ev.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); input.focus(); input.select(); }
   if (ev.key === 'Escape') { closeNav(); if (document.activeElement === input) input.blur(); }
 });
 (async () => {
   applySettings(); drawSettings();
   try { meta = await api('meta'); } catch { return show('<h1>Can\'t reach Cain</h1><p class="sub">The container may be restarting. Reload in a moment.</p>'); }
+  view = mark();
   await setMode(MODES[store.get('mode')] ? store.get('mode') : meta.default_mode);
 })();

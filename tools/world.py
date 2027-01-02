@@ -57,7 +57,7 @@ class World:
             linked = [self.skill_id[s.split(":")[0]] for s in syn if s.split(":")[0] in self.skill_id] + [self.skill_id[s.rsplit(": +", 1)[0]] for s in syn if s.rsplit(": +", 1)[0] in self.skill_id]
             if linked: sec.append(dict(title="Synergies", links=list(dict.fromkeys(linked))))
             e = self.add(ids[k], "skill", name, cats=[f"classes/{cls.lower()}/skills"], slot="skill", type="Skill", sub=f"{cls}, {tabs[cls][page]}", level=r.get("reqlevel", 1), facts=facts, sections=sec,
-                         desc=self.reader.s(d.get("str long")), tab=[page, d["SkillRow"], d["SkillColumn"], tabs[cls][page]], need=need, levels=[self.pack(x) for x in level])
+                         desc=self.reader.block(d.get("str long")), tab=[page, d["SkillRow"], d["SkillColumn"], tabs[cls][page]], need=need, levels=[self.pack(x) for x in level])
             e["find"] = [e["desc"]] + [re.sub(r"[-+\d.,%]+", " ", x[0]).strip() for x in level]
         for e in list(self.entries.values()):
             if e["kind"] == "skill":
@@ -71,6 +71,8 @@ class World:
         """Forty near-identical lines -> the wording once, plus the part that changes."""
         lo = 0
         while all(len(r) > lo and r[lo] == rows[0][lo] and not re.match(r"[-+\d]", rows[0][lo]) for r in rows): lo += 1
+        charge = re.match(r"Charge \d - [^-+\d]+", rows[0])  # the charge's own number is part of its name
+        if charge and all(r.startswith(charge[0]) for r in rows): lo = len(charge[0])
         hi = 0
         while all(len(r) - hi > lo and r[-1 - hi] == rows[-1][-1 - hi] and not re.match(r"[\d.]", rows[-1][-1 - hi]) for r in rows): hi += 1
         cut = [r[lo:len(r) - hi if hi else None] for r in rows]

@@ -15,7 +15,7 @@ KEEP = {  # the big tables: only the columns matching these are used
     "skills": r"skill|\*Id|charclass|skilldesc|reqlevel|reqskill\d|InGame|calc\d|(aura|passive)stat\d+|aurastatcalc\d|passivecalc\d+|auralencalc|aurarangecalc|minmana|manashift|mana|lvlmana|ToHit|LevToHit|" + LEVELED,
     "skilldesc": r"skilldesc|Skill(Page|Row|Column)|str (name|long)|descmissile\d|desc(line|text[ab]|calc[ab])\d|dsc[23](line|text[ab]|calc[ab])\d",
     "missiles": r"Missile|Range|LevRange|" + LEVELED,
-    "charstats": r"class|StrAllSkills|StrSkillTab\d|str|dex|int|vit|hpadd|LifePerLevel|LifePerVitality",
+    "charstats": r"class|StrAllSkills|StrSkillTab\d|str|dex|int|vit|hpadd|LifePerLevel|LifePerVitality|BlockFactor",
     "monstats": r"Id|\*hcIdx|NameStr|enabled|killable|boss|demon|[lh]Undead|noRatio|Level(\([NH]\))?|(Res(Dm|Ma|Fi|Li|Co|Po)|Drain|AC)(\([NH]\))?|(min|max|Min|Max)HP(\([NH]\))?",
     "levels": r"Id|Act|LevelName|MonLvl(Ex)?(\([NH]\))?|[nu]?mon\d+|Vis\d|Waypoint",
     "superuniques": r"Superunique|Name|Class|Mod\d",

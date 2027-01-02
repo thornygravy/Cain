@@ -175,6 +175,7 @@ def short(x): return f"{round(x, 1):g}"
 class Skills:
     def __init__(self, raw, strings, clean):
         self.calc, self.s = Calc(raw), lambda k: clean(strings.get(k, "")).replace("\n", " ") if k else ""
+        self.block = lambda k: "\n".join(l.strip() for l in clean(strings.get(k, "")).split("\n")) if k else ""  # a description, lines kept
         self.skipped = []
 
     def read(self, row):

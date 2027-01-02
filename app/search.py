@@ -7,15 +7,28 @@ import numpy as np
 
 from .textmodel import close, content, entry_text, features, grams, stem, words
 
-PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0, "skill": .25, "boss": .25, "area": .15, "merc": .1, "monster": .05, "tool": .2}
+PRIOR = {"runeword": .3, "unique": .25, "rune": .3, "set": .15, "setitem": .1, "gem": .1, "base": .05, "craft": 0, "cube": 0, "skill": .25, "boss": .25, "area": .15, "merc": .1, "monster": .05, "tool": .2, "class": .35}
 norm = lambda s: re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", s.lower())).strip()
 
 
+ASKING = re.compile(r"^(where|how|what|whats|which)\b")
+FILLER = set("where how what whats which is are the a an i do does can to from for get make find farm drop drops dropped need needed required level of".split())
+
+
+def asked(q):
+    """The thing a question is about, so "where does shako drop" searches for "shako". Anything else is left as typed."""
+    nq = norm(q)
+    if not ASKING.match(nq): return q
+    return " ".join(w for w in nq.split() if w not in FILLER) or q
+
+
 def shorthand(e):
-    """Names people build themselves: a runeword by its runes, ptopaz for a Perfect Topaz."""
+    """Names people build themselves: a runeword by its runes, ptopaz for a Perfect Topaz, a set by its owner."""
     if e["kind"] == "runeword":
         rs = [r.replace("rune-", "") for r in e["runes"]]
         return [" ".join(rs), "".join(rs)]
+    if e["kind"] == "set" and (owner := re.match(r"(.+?)['’]s? ", e["name"])):  # "natalya set" is how people say Natalya's Odium
+        return [norm(f"{owner[1]} set"), norm(f"{owner[1]}s set")]
     if e["kind"] == "gem" and e["name"].startswith("Perfect "): return ["p" + e["name"].split()[1].lower(), "p " + e["name"].split()[1].lower()]
     return []
 
@@ -51,6 +64,7 @@ class Index:
         self.idf = {w: math.log(1 + n / (1 + len(p))) for w, p in self.post.items()}
 
     def search(self, q, limit=60):
+        q = asked(q)
         nq = norm(q)
         if not nq: return []
         n = len(self.entries)

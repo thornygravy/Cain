@@ -117,7 +117,7 @@ button.chip[aria-pressed="true"] { border-color: var(--rune); color: var(--rune)
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; font-size: 13px; color: var(--muted); }
 .why { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
 .more { grid-column: 2 / -1; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); font-size: 14px; }
-.more div { padding: 1px 0; }
+.more div { padding: 1px 0; white-space: pre-line; }
 .none { padding: 28px 0; color: var(--muted); }
 
 /* tables */
@@ -200,13 +200,14 @@ td .row-name { font-size: 15px; }
 .res td.n, .res th.n { padding: 6px 0 6px 14px; }
 .immune { color: var(--warn); font-weight: 600; }
 .top { color: var(--focus); font-weight: 600; }
-.desc { margin: 12px auto; max-width: 34ch; color: var(--muted); font-size: 14px; }
+.desc { margin: 12px auto; max-width: 34ch; color: var(--muted); font-size: 14px; white-space: pre-line; }
 .slider { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; font-size: 14px; }
 .slider span { min-width: 62px; text-align: left; font-weight: 600; }
 .slider input { flex: 1; min-width: 0; height: 28px; accent-color: var(--focus); }
 .side .scroll th[scope] { position: sticky; left: 0; background: var(--bg); }
 .entry > * { min-width: 0; }
 .tip .res { margin-top: 14px; }
+@media (max-width: 460px) { .tip { padding-inline: 12px; } .entry .res th, .entry .res td { font-size: 12px; } .entry .res td.n, .entry .res th.n { padding-left: 6px; padding-right: 0; } .tip .res td.n { white-space: normal; } .entry .res tbody th { padding-right: 4px; } }
 @media (max-width: 860px) {
   .stackable.res td.n { display: inline-block; width: 33%; padding: 1px 0; font-size: 14px; }
   .side .scroll th[scope] { white-space: normal; min-width: 96px; }

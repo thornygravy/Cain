@@ -1,40 +1,40 @@
 {
-"Amazon": {"about": "Bows, crossbows, javelins and spears, with passives for dodge, pierce and critical strike.", "builds": [
+"Amazon": {"aka": ["ama", "zon", "bowazon", "javazon"],"about": "Bows, crossbows, javelins and spears, with passives for dodge, pierce and critical strike.", "builds": [
   {"name": "Lightning javelins", "what": "Lightning Fury splits through a whole pack. Charged Strike handles bosses.", "skills": ["Lightning Fury", "Charged Strike", "Power Strike", "Lightning Bolt", "Lightning Strike"], "gear": ["Titan's Revenge", "Thunderstroke", "Thundergod's Vigor"]},
   {"name": "Physical bow", "what": "Strafe and Multiple Shot, with speed and leech doing the work.", "skills": ["Strafe", "Multiple Shot", "Guided Arrow", "Valkyrie"], "gear": ["Faith", "Blood Raven's Charge", "M'avina's Battle Hymn"]},
   {"name": "Freezing Arrow", "what": "Freezes everything in the blast. Safe, and good with a party.", "skills": ["Freezing Arrow", "Cold Arrow", "Ice Arrow"], "gear": ["Faith", "Lycander's Aim", "M'avina's Battle Hymn"]}
 ]},
-"Sorceress": {"about": "Fire, cold and lightning, with Teleport to get anywhere first.", "builds": [
+"Sorceress": {"aka": ["sorc", "sorcy", "blizz sorc"],"about": "Fire, cold and lightning, with Teleport to get anywhere first.", "builds": [
   {"name": "Blizzard", "what": "Big cold damage from a safe distance. Cold immunes are your mercenary's job.", "skills": ["Blizzard", "Glacial Spike", "Ice Blast", "Ice Bolt"], "gear": ["Death's Fathom", "Nightwing's Veil", "Tal Rasha's Wrappings"]},
   {"name": "Lightning", "what": "Lightning for single targets, Chain Lightning for packs.", "skills": ["Lightning", "Chain Lightning", "Nova", "Charged Bolt", "Lightning Mastery"], "gear": ["Griffon's Eye", "Infinity", "Spirit"]},
   {"name": "Fire", "what": "Meteor where they're going to be, Fire Ball while it falls.", "skills": ["Fire Ball", "Meteor", "Fire Bolt", "Fire Mastery"], "gear": ["Tal Rasha's Wrappings", "Eschuta's Temper", "Spirit"]}
 ]},
-"Necromancer": {"about": "Raises the dead, curses the living, and hits hard with bone and poison.", "builds": [
+"Necromancer": {"aka": ["necro", "nec", "necro summoner", "summon necro"],"about": "Raises the dead, curses the living, and hits hard with bone and poison.", "builds": [
   {"name": "Bone", "what": "Bone Spear goes through whole lines, and very little resists it.", "skills": ["Bone Spear", "Bone Spirit", "Bone Wall", "Bone Prison", "Teeth"], "gear": ["White", "Homunculus", "Marrowwalk"]},
   {"name": "Summoner", "what": "An army does the fighting while you curse and blow up what falls.", "skills": ["Raise Skeleton", "Skeleton Mastery"], "gear": ["Arm of King Leoric", "Homunculus", "Beast"]},
   {"name": "Poison Nova", "what": "A ring of poison that melts anything not immune to it.", "skills": ["Poison Nova", "Poison Explosion", "Poison Dagger"], "gear": ["Death's Web", "Trang-Oul's Avatar", "Bramble"]}
 ]},
-"Paladin": {"about": "Auras for the whole party, a shield, and either hammers or cold steel.", "builds": [
+"Paladin": {"aka": ["pally", "pala", "hammerdin", "smiter"],"about": "Auras for the whole party, a shield, and either hammers or cold steel.", "builds": [
   {"name": "Hammerdin", "what": "Blessed Hammer with Concentration. Strong, simple and hard to kill.", "skills": ["Blessed Hammer", "Concentration", "Vigor", "Blessed Aim", "Holy Shield"], "gear": ["Heart of the Oak", "Enigma", "Herald of Zakarum"]},
   {"name": "Smiter", "what": "Smite never misses, so it is the boss killer.", "skills": ["Smite", "Holy Shield", "Fanaticism"], "gear": ["Grief", "Exile", "Dracul's Grasp"]},
   {"name": "Fist of the Heavens", "what": "Lightning from above and holy bolts that tear through demons and undead.", "skills": ["Fist of the Heavens", "Holy Bolt", "Holy Shock", "Conviction"], "gear": ["Griffon's Eye", "Heart of the Oak", "Spirit"]}
 ]},
-"Barbarian": {"about": "Two weapons at once, war cries that double a party's life, and nowhere he can't leap.", "builds": [
+"Barbarian": {"aka": ["barb", "ww barb"],"about": "Two weapons at once, war cries that double a party's life, and nowhere he can't leap.", "builds": [
   {"name": "Whirlwind", "what": "Spin through the pack and hit everything on the way.", "skills": ["Whirlwind", "Blade Mastery", "Battle Orders"], "gear": ["Grief", "Breath of the Dying", "Arreat's Face"]},
   {"name": "Frenzy", "what": "Gets faster the longer you keep swinging.", "skills": ["Frenzy", "Double Swing", "Taunt", "Battle Orders"], "gear": ["Grief", "Arreat's Face", "Fortitude"]},
   {"name": "War Cry", "what": "Stuns the whole screen. Slower to kill, very hard to die.", "skills": ["War Cry", "Battle Cry", "Howl", "Taunt", "Battle Orders"], "gear": ["Heart of the Oak", "Arreat's Face", "Enigma"]}
 ]},
-"Druid": {"about": "Storms, fire, animal friends, or becoming the animal yourself.", "builds": [
+"Druid": {"aka": ["wind druid", "fury druid"],"about": "Storms, fire, animal friends, or becoming the animal yourself.", "builds": [
   {"name": "Wind", "what": "Tornado and Hurricane, with Cyclone Armor to soak elemental hits.", "skills": ["Tornado", "Hurricane", "Cyclone Armor", "Twister"], "gear": ["Heart of the Oak", "Jalal's Mane", "Spirit"]},
   {"name": "Fury werewolf", "what": "Shift and tear into single targets very fast.", "skills": ["Fury", "Werewolf", "Lycanthropy", "Heart of Wolverine"], "gear": ["Beast", "Jalal's Mane", "Chains of Honor"]},
   {"name": "Fire", "what": "Fissure covers the ground and Volcano adds the punch.", "skills": ["Fissure", "Volcano", "Firestorm"], "gear": ["Flickering Flame", "Heart of the Oak", "Jalal's Mane"]}
 ]},
-"Assassin": {"about": "Traps, kicks, claws and shadows.", "builds": [
+"Assassin": {"aka": ["sin", "assa", "trapsin", "kicksin"],"about": "Traps, kicks, claws and shadows.", "builds": [
   {"name": "Lightning traps", "what": "Set the sentries, step back, then let Death Sentry clear the bodies.", "skills": ["Lightning Sentry", "Death Sentry", "Shock Web", "Charged Bolt Sentry"], "gear": ["Heart of the Oak", "Griffon's Eye", "Spirit"]},
   {"name": "Kicker", "what": "Dragon Talon, several kicks a go. Great on bosses.", "skills": ["Dragon Talon", "Venom", "Fade"], "gear": ["Shadow Dancer", "Chaos", "Highlord's Wrath"]},
   {"name": "Martial arts", "what": "Build charges, then release fire, lightning and ice with Phoenix Strike.", "skills": ["Phoenix Strike", "Claws of Thunder", "Blades of Ice", "Fists of Fire"], "gear": ["Mosaic", "Griffon's Eye", "Highlord's Wrath"]}
 ]},
-"Warlock": {"about": "Demons, hexes and hellfire, with a weapon that floats and a grimoire in the other hand.", "builds": [
+"Warlock": {"aka": ["lock"],"about": "Demons, hexes and hellfire, with a weapon that floats and a grimoire in the other hand.", "builds": [
   {"name": "Echoing Strike", "what": "Throws echoes of your weapon out and back through the whole pack.", "skills": ["Echoing Strike", "Mirrored Blades", "Blade Warp", "Levitation Mastery"], "gear": ["Hellwarden's Will", "Arachnid Mesh", "Fortitude"]},
   {"name": "Fire", "what": "Waves and rings of hellfire, with Apocalypse to finish.", "skills": ["Apocalypse", "Flame Wave", "Ring of Fire"], "gear": ["Obsession", "Ars Al'Diabolos", "Harlequin Crest"]},
   {"name": "Abyss", "what": "Magic damage that little resists. Pull them in, then collapse it.", "skills": ["Abyss", "Miasma Chain", "Miasma Bolt"], "gear": ["Void", "Ars Dul'Mephistos", "Harlequin Crest"]}

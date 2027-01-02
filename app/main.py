@@ -14,7 +14,7 @@ from .images import Images
 from .search import Index, Model
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 MODES = ("classic", "lod", "rotw")
 DB = os.environ.get("CAIN_DB", str(HERE.parent / "cain.db"))
 DEFAULT_MODE = os.environ.get("CAIN_DEFAULT_MODE", "lod").lower()
@@ -90,7 +90,8 @@ def brief(e):
 
 def shown(e):
     """What a reader would notice changing between game modes."""
-    return e["name"], e.get("sub"), e.get("facts"), e.get("tags"), [s.get("lines") or s.get("table") for s in e.get("sections", []) if s.get("lines") or s.get("table")], e.get("levels")
+    facts = [[k, str(v).replace("/Warlock", "")] for k, v in e.get("facts", [])]  # a new class on a shield's list isn't a change to the shield
+    return e["name"], e.get("sub"), facts, e.get("tags"), [s.get("lines") or s.get("table") for s in e.get("sections", []) if s.get("lines") or s.get("table")], e.get("levels")
 
 
 @app.get("/healthz")

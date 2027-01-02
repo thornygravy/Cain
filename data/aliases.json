@@ -4,7 +4,8 @@
  ],
  "unique-the-stone-of-jordan": [
   "soj",
-  "stone of jordan"
+  "stone of jordan",
+  "sojs"
  ],
  "unique-bul-kathos-wedding-band": [
   "bk",
@@ -73,7 +74,9 @@
  "unique-war-traveler": [
   "war travs",
   "wartravs",
-  "travs"
+  "travs",
+  "wt",
+  "wt boots"
  ],
  "unique-gore-rider": [
   "gores",
@@ -176,7 +179,8 @@
  ],
  "unique-the-grandfather": [
   "gf",
-  "grandfather"
+  "grandfather",
+  "gfather"
  ],
  "unique-doombringer": [
   "db"
@@ -403,7 +407,9 @@
   "gris set"
  ],
  "setitem-griswolds-redemption": [
-  "gris scepter"
+  "gris scepter",
+  "griz caddy",
+  "gris caddy"
  ],
  "setitem-guillaumes-face": [
   "gface",
@@ -455,7 +461,8 @@
  ],
  "runeword-infinity": [
   "inf",
-  "infi"
+  "infi",
+  "infy"
  ],
  "runeword-fortitude": [
   "fort",
@@ -510,7 +517,8 @@
  ],
  "runeword-spirit": [
   "spirit monarch",
-  "spirit sword"
+  "spirit sword",
+  "spirit shield"
  ],
  "runeword-hysteria": [
   "hustle",
@@ -593,7 +601,8 @@
   "pandemonium portal",
   "uber keys",
   "key portals",
-  "ubers"
+  "ubers",
+  "keys"
  ],
  "cube-1-diablos-horn-1-baals-eye-1-mephistos-brain-to-portal-to-tristram-pandemonium-finale": [
   "uber tristram",
@@ -851,5 +860,15 @@
   "faster cast rate breakpoints",
   "faster hit recovery breakpoints",
   "cast speed breakpoints"
+ ],
+ "setitem-natalyas-soul": [
+  "nat boots"
+ ],
+ "area-lower-kurast": [
+  "lk",
+  "lk chests"
+ ],
+ "rune-zod": [
+  "highest rune"
  ]
 }

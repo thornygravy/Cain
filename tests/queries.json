@@ -120,5 +120,17 @@
 ["attack speed calculator", "tool-attack-speed"],
 ["fcr breakpoints", "tool-breakpoints"],
 ["sorc fcr", "breakpoints-sorceress"],
-["paladin fhr", "breakpoints-paladin"]
+["paladin fhr", "breakpoints-paladin"],
+ ["amazon", "class-amazon"],
+ ["sorc", "class-sorceress"],
+ ["druid skills", "class-druid"],
+ ["bowazon", "class-amazon"],
+ ["infy", "runeword-infinity"],
+ ["wt boots", "unique-war-traveler"],
+ ["spirit shield", "runeword-spirit"],
+ ["keys", "cube-1-key-of-terror-1-key-of-hate-1-key-of-destruction-to-portal-to-matrons-den-forgotten-sands-furnace-of-pain-random"],
+ ["where does shako drop", "unique-harlequin-crest"],
+ ["how to get enigma", "runeword-enigma"],
+ ["where to find ber", "rune-ber"],
+ ["natalya set", "set-natalyas-odium"]
 ]

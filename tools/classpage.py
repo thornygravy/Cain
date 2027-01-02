@@ -62,7 +62,7 @@ def pages(mode, entries, charstats, breakpoints):
         tables = breakpoints[cls]
         main = sorted((t for t in tables if t[0] in MAIN), key=lambda t: MAIN.index(t[0]))
         out[key] = dict(
-            name=cls, about=PAGES[cls]["about"], builds=builds,
+            name=cls, about=PAGES[cls]["about"], builds=builds, aka=PAGES[cls]["aka"],
             stats=[["Strength", c["str"]], ["Dexterity", c["dex"]], ["Vitality", c["vit"]], ["Energy", c["int"]], ["Life", c["vit"] + c["hpadd"]]],
             life=[c["LifePerLevel"] / 4, c["LifePerVitality"] / 4],
             breakpoints=[[title, [[v, top - i] for i, v in enumerate([0] + steps)]] for title, top, steps in main], more=len(tables) > len(main),

@@ -114,6 +114,16 @@ class Mode(World):
     def cls(self, it):
         return next((CLASS_OF_TYPE[t] for t in self.anc(it["type"]) if t in CLASS_OF_TYPE), None)
 
+    def block(self, it):
+        """What the shield's tooltip would read: its own block plus the bonus of whoever holds it."""
+        factor = {c["class"]: c["BlockFactor"] for c in self.raw["charstats"] if c.get("BlockFactor") and (self.mode == "rotw" or c["class"] != "Warlock")}
+        who = self.cls(it)
+        if who: return f"{it.get('block', 0) + factor[who]}%"
+        by = defaultdict(list)
+        for c, f in factor.items(): by[f].append(c)
+        groups = sorted(by.items(), reverse=True)
+        return ", ".join(f"{it.get('block', 0) + f}% {'/'.join(sorted(cs))}" for f, cs in groups[:-1]) + f", {it.get('block', 0) + groups[-1][0]}% others"
+
     def cat(self, prefix, slot):
         return f"{prefix}/weapon/{slot}" if slot in dict(WEAPONS) else f"{prefix}/{slot}"
 
@@ -171,8 +181,8 @@ class Mode(World):
                 if it.get("rangeadder"): facts.append(["Range", f"+{it['rangeadder']}"])
             elif it["table"] == "armor":
                 facts.append(["Defense", rng(it.get("minac"), it.get("maxac"))])
-                if slot == "shield": facts.append(["Block Chance", f"{it.get('block', 0)}% + class bonus"])
-                if it.get("maxdam"): facts.append([{"boot": "Kick Damage", "shield": "Smite Damage"}.get(slot, "Damage"), f"{it['mindam']}-{it['maxdam']}"])
+                if slot == "shield": facts.append(["Block Chance", self.block(it)])
+                if it.get("maxdam"): facts.append([{"boot": "Kick Damage", "shield": "Smite Damage"}.get(slot, "Damage"), rng(it["mindam"], it["maxdam"])])
                 if slot in ("body", "shield"): facts.append(["Weight", {0: "Light", 5: "Medium", 10: "Heavy"}.get(it.get("speed", 0), str(it.get("speed")))])
             if it.get("reqstr"): facts.append(["Required Strength", it["reqstr"]])
             if it.get("reqdex"): facts.append(["Required Dexterity", it["reqdex"]])
@@ -189,7 +199,8 @@ class Mode(World):
                          level=it.get("levelreq", 0), sock=socks[-1] if socks else 0,
                          sub=" ".join(x for x in (tier, tname if tname != name else SINGULAR.get(slot, "")) if x))
             if socks and socks[0] != socks[-1]:
-                e["note"] = f"Max sockets depend on item level: {socks[0]} up to 25, {socks[1]} up to 40, {socks[2]} above that."
+                steps = f"{socks[0]} up to 25, {socks[1]} up to 40, {socks[2]} above that" if len(set(socks)) == 3 else f"{socks[0]} up to {25 if socks[0] != socks[1] else 40}, {socks[2]} above that"
+                e["note"] = f"Max sockets depend on item level: {steps}."
             fam = [c for c in (it.get("normcode"), it.get("ubercode"), it.get("ultracode")) if c in self.base_id]
             if len(set(fam)) > 1: e["sections"].append(dict(title="Upgrades", links=[self.base_id[c] for c in dict.fromkeys(fam)]))
 
@@ -455,6 +466,10 @@ def main(out):
         m = Mode(mode)
         es = m.run()
         pages[mode] = classpage.pages(mode, es, m.raw["charstats"], SPEED["breakpoints"])
+        for key, page in pages[mode].items():  # so that search can find the class pages
+            names = [page["name"].lower(), *page["aka"]]
+            m.add(f"class-{key}", "class", page["name"], slot="classes", type="Class", level=0, sub="Starting stats, builds, breakpoints, gear and skills",
+                  aka=page.pop("aka") + [f"{n} {what}" for n in names for what in ("skills", "build", "builds")], find=["class"])
         db.executemany("INSERT INTO entry VALUES(?,?,?,?,?)", [(mode, e["id"], e["kind"], e["name"], json.dumps({k: v for k, v in e.items() if k == "sections" or v not in (None, [], "")}, ensure_ascii=False)) for e in es.values()])
         count = defaultdict(int)
         for e in es.values(): count[e["kind"]] += 1
